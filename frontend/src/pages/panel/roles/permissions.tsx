@@ -113,14 +113,16 @@ export default function PermissionManagement() {
 
         setModalLoading(true)
         try {
+            let successMessage = ''
             if (modalMode === 'add') {
                 const res = await apiClient.post(`/permissions`, formData)
-                notify(res.data.message || 'Permission created successfully', 'success')
+                successMessage = res.data.message || 'Permission created successfully'
             } else if (modalMode === 'edit' && editingPermission) {
                 const res = await apiClient.put(`/permissions/${editingPermission.id}`, formData)
-                notify(res.data.message || 'Permission updated successfully', 'success')
+                successMessage = res.data.message || 'Permission updated successfully'
             }
             setIsModalOpen(false)
+            notify(successMessage, 'success')
             GetPermissions()
         } catch (err: unknown) {
             setModalError(getErrorMessage(err, 'Failed to save permission'))

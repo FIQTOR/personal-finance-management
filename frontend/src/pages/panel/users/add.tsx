@@ -160,10 +160,8 @@ export default function AddUserPage() {
                 }
             );
 
+            navigate('/panel/users');
             notify(res.data.message || 'User created successfully', 'success');
-            setTimeout(() => {
-                navigate('/panel/users');
-            }, 1200);
         } catch (error: unknown) {
             notify(getErrorMessage(error, 'Failed to create user'), 'error');
         } finally {

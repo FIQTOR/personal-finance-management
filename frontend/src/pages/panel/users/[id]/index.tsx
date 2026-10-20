@@ -190,10 +190,8 @@ export default function UserEditPage() {
                 }
             );
 
+            navigate('/panel/users');
             notify(res.data.message || 'User updated successfully', 'success');
-            setTimeout(() => {
-                navigate('/panel/users');
-            }, 1200);
         } catch (error: unknown) {
             notify(getErrorMessage(error, 'Failed to update user'), 'error');
         } finally {
@@ -207,10 +205,8 @@ export default function UserEditPage() {
             setLoading(true);
             try {
                 const res = await apiClient.delete(`/users/${user_.id}`);
+                navigate('/panel/users');
                 notify(res.data.message || 'User deleted successfully', 'success');
-                setTimeout(() => {
-                    navigate('/panel/users');
-                }, 1200);
             } catch (error: unknown) {
                 notify(getErrorMessage(error, 'Failed to delete user'), 'error');
             } finally {

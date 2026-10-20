@@ -43,9 +43,7 @@ export default function ResetPasswordPage() {
 
             setResponse(res.data);
             if (res.data.success) {
-                setTimeout(() => {
-                    navigate(`/panel/users/${id}`);
-                }, 2000);
+                navigate(`/panel/users/${id}`);
             }
         } catch (error: unknown) {
             setResponse(getErrorData<ApiResponse>(error, { success: false, message: 'Failed to reset password' }));

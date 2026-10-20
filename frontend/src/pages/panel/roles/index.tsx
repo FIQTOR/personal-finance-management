@@ -147,14 +147,16 @@ export default function RoleManagement() {
 
         setModalLoading(true)
         try {
+            let successMessage = ''
             if (modalMode === 'add') {
                 const res = await apiClient.post(`/roles`, formData)
-                notify(res.data.message || 'Role created successfully', 'success')
+                successMessage = res.data.message || 'Role created successfully'
             } else if (modalMode === 'edit' && editingRole) {
                 const res = await apiClient.put(`/roles/${editingRole.id}`, formData)
-                notify(res.data.message || 'Role updated successfully', 'success')
+                successMessage = res.data.message || 'Role updated successfully'
             }
             setIsModalOpen(false)
+            notify(successMessage, 'success')
             GetRoles()
         } catch (err: unknown) {
             setModalError(getErrorMessage(err, 'Failed to save role'))
