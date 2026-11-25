@@ -13,6 +13,12 @@ const sequelize = new Sequelize(env.DB_NAME, env.DB_USER, env.DB_PASSWORD, {
     port: env.DB_PORT || 3306,
     dialect,
     logging: false,
+    pool: {
+        max: Number(process.env.DB_POOL_MAX) || 10,
+        min: Number(process.env.DB_POOL_MIN) || 2,
+        acquire: Number(process.env.DB_POOL_ACQUIRE) || 30000,
+        idle: Number(process.env.DB_POOL_IDLE) || 10000,
+    },
 });
 
 module.exports = sequelize;

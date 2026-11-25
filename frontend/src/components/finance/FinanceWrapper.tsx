@@ -10,12 +10,17 @@ export default function FinanceWrapper({ children }: FinanceWrapperProps) {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    dispatch(fetchAppSettings());
-    dispatch(fetchCategories());
-    dispatch(fetchTransactions());
-    dispatch(fetchBudgets());
-    dispatch(fetchGoals());
-    dispatch(fetchRecurringTransactions());
+    const requests = [
+      dispatch(fetchAppSettings()),
+      dispatch(fetchCategories()),
+      dispatch(fetchTransactions()),
+      dispatch(fetchBudgets()),
+      dispatch(fetchGoals()),
+      dispatch(fetchRecurringTransactions()),
+    ];
+    return () => {
+      requests.forEach((req) => req.abort());
+    };
   }, [dispatch]);
 
   return (

@@ -158,8 +158,8 @@ class RecurringTransactionService {
         lock: t.LOCK.UPDATE
       });
 
-      let createdCount = 0;
-      const createdTransactions = [];
+      const transactionsToCreate = [];
+      const ruleUpdates = [];
 
       for (const rule of due) {
         let cursor = rule.next_run_date;
@@ -175,7 +175,7 @@ class RecurringTransactionService {
           // Past the end date → stop generating and deactivate.
           if (rule.end_date && cursor > rule.end_date) break;
 
-          const transaction = await Transaction.create({
+          transactionsToCreate.push({
             user_id: userId,
             category_id: rule.category_id,
             amount: rule.amount,
@@ -183,23 +183,28 @@ class RecurringTransactionService {
             type: rule.type,
             date: cursor,
             notes: rule.notes
-          }, { transaction: t });
+          });
 
-          createdTransactions.push(transaction);
-          createdCount += 1;
           lastRun = cursor;
           cursor = advanceDate(cursor, rule.frequency, interval);
         }
 
         const pastEnd = !!(rule.end_date && cursor > rule.end_date);
-        await rule.update({
-          next_run_date: cursor,
-          last_run_date: lastRun,
-          is_active: pastEnd ? false : rule.is_active
-        }, { transaction: t });
+        ruleUpdates.push(
+          rule.update({
+            next_run_date: cursor,
+            last_run_date: lastRun,
+            is_active: pastEnd ? false : rule.is_active
+          }, { transaction: t })
+        );
       }
 
-      return { createdCount, transactions: createdTransactions };
+      const createdTransactions = transactionsToCreate.length > 0
+        ? await Transaction.bulkCreate(transactionsToCreate, { transaction: t })
+        : [];
+      await Promise.all(ruleUpdates);
+
+      return { createdCount: createdTransactions.length, transactions: createdTransactions };
     });
   }
 }

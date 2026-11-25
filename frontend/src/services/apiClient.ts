@@ -20,6 +20,7 @@ export const injectStore = (_store: AppStore) => {
 const apiClient = axios.create({
     baseURL: BASE_API_URL,
     withCredentials: true,
+    timeout: 30000,
 });
 
 /** True when the access token is missing or about to expire. */

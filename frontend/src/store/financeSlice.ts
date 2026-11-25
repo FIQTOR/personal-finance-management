@@ -25,9 +25,9 @@ const initialState: FinanceState = {
   error: null
 };
 
-export const fetchAppSettings = createAsyncThunk('finance/fetchAppSettings', async () => {
+export const fetchAppSettings = createAsyncThunk('finance/fetchAppSettings', async (_, { signal }) => {
   try {
-    const res = await apiClient.get(`/settings`);
+    const res = await apiClient.get(`/settings`, { signal });
     return res.data?.data?.default_currency || 'USD';
   } catch {
     return 'USD';
@@ -35,9 +35,9 @@ export const fetchAppSettings = createAsyncThunk('finance/fetchAppSettings', asy
 });
 
 // Categories Async Thunks
-export const fetchCategories = createAsyncThunk('finance/fetchCategories', async (_, { rejectWithValue }) => {
+export const fetchCategories = createAsyncThunk('finance/fetchCategories', async (_, { signal, rejectWithValue }) => {
   try {
-    const res = await apiClient.get<ApiResponse<Category[]>>(`/categories`);
+    const res = await apiClient.get<ApiResponse<Category[]>>(`/categories`, { signal });
     return res.data.data;
   } catch (err: unknown) {
     const errorMsg = (err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to fetch categories';
@@ -56,9 +56,9 @@ export const createCategory = createAsyncThunk('finance/createCategory', async (
 });
 
 // Transactions Async Thunks
-export const fetchTransactions = createAsyncThunk('finance/fetchTransactions', async (filter: TransactionFilter | void, { rejectWithValue }) => {
+export const fetchTransactions = createAsyncThunk('finance/fetchTransactions', async (filter: TransactionFilter | void, { signal, rejectWithValue }) => {
   try {
-    const res = await apiClient.get<ApiResponse<Transaction[]>>(`/transactions`, { params: filter || {} });
+    const res = await apiClient.get<ApiResponse<Transaction[]>>(`/transactions`, { params: filter || {}, signal });
     return res.data.data;
   } catch (err: unknown) {
     const errorMsg = (err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to fetch transactions';
@@ -97,9 +97,9 @@ export const deleteTransaction = createAsyncThunk('finance/deleteTransaction', a
 });
 
 // Budgets Async Thunks
-export const fetchBudgets = createAsyncThunk('finance/fetchBudgets', async (_, { rejectWithValue }) => {
+export const fetchBudgets = createAsyncThunk('finance/fetchBudgets', async (_, { signal, rejectWithValue }) => {
   try {
-    const res = await apiClient.get<ApiResponse<Budget[]>>(`/budgets`);
+    const res = await apiClient.get<ApiResponse<Budget[]>>(`/budgets`, { signal });
     return res.data.data;
   } catch (err: unknown) {
     const errorMsg = (err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to fetch budgets';
@@ -138,9 +138,9 @@ export const deleteBudget = createAsyncThunk('finance/deleteBudget', async (id: 
 });
 
 // Goals Async Thunks
-export const fetchGoals = createAsyncThunk('finance/fetchGoals', async (_, { rejectWithValue }) => {
+export const fetchGoals = createAsyncThunk('finance/fetchGoals', async (_, { signal, rejectWithValue }) => {
   try {
-    const res = await apiClient.get<ApiResponse<Goal[]>>(`/goals`);
+    const res = await apiClient.get<ApiResponse<Goal[]>>(`/goals`, { signal });
     return res.data.data;
   } catch (err: unknown) {
     const errorMsg = (err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to fetch goals';
@@ -179,9 +179,9 @@ export const deleteGoal = createAsyncThunk('finance/deleteGoal', async (id: numb
 });
 
 // Recurring Transactions Async Thunks
-export const fetchRecurringTransactions = createAsyncThunk('finance/fetchRecurringTransactions', async (_, { rejectWithValue }) => {
+export const fetchRecurringTransactions = createAsyncThunk('finance/fetchRecurringTransactions', async (_, { signal, rejectWithValue }) => {
   try {
-    const res = await apiClient.get<ApiResponse<RecurringTransaction[]>>(`/recurring-transactions`);
+    const res = await apiClient.get<ApiResponse<RecurringTransaction[]>>(`/recurring-transactions`, { signal });
     return res.data.data;
   } catch (err: unknown) {
     const errorMsg = (err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to fetch recurring transactions';

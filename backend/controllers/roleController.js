@@ -5,6 +5,7 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { success } = require('../utils/response');
 const activityService = require('../services/activityService');
+const attachAuditUsers = require('../utils/attachAuditUsers');
 
 const DEFAULT_ROLE_ID = 1;
 
@@ -12,7 +13,9 @@ const DEFAULT_ROLE_ID = 1;
 const getRoles = asyncHandler(async (req, res) => {
     const { search = '', page = 1, limit = 10, orderBy = 'created_at', order = 'DESC' } = req.query;
 
-    const offset = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100);
+    const offset = (safePage - 1) * safeLimit;
     const whereClause = search
         ? {
             [Op.or]: [
@@ -22,36 +25,29 @@ const getRoles = asyncHandler(async (req, res) => {
         }
         : {};
 
-    const total = await Role.count({ where: whereClause });
+    const [total, roles] = await Promise.all([
+        Role.count({ where: whereClause }),
+        Role.findAll({
+            where: whereClause,
+            order: [[orderBy, order]],
+            limit: safeLimit,
+            offset,
+            include: [{
+                association: 'permissions',
+                through: RolePermission,
+            }],
+        }),
+    ]);
 
-    const roles = await Role.findAll({
-        where: whereClause,
-        order: [[orderBy, order]],
-        limit: Number(limit),
-        offset,
-        include: [{
-            association: 'permissions',
-            through: RolePermission,
-        }],
-    });
-
-    // Attach creator / updater names.
-    for (const role of roles) {
-        if (role.created_by) {
-            role.dataValues.creator = await User.findByPk(role.created_by, { attributes: ['name'] });
-        }
-        if (role.updated_by) {
-            role.dataValues.updater = await User.findByPk(role.updated_by, { attributes: ['name'] });
-        }
-    }
+    await attachAuditUsers(roles, User);
 
     return success(res, {
         message: 'Roles retrieved successfully',
         data: {
             roles,
             total,
-            page: Number(page),
-            totalPages: Math.ceil(total / limit),
+            page: safePage,
+            totalPages: Math.ceil(total / safeLimit),
         },
     });
 });

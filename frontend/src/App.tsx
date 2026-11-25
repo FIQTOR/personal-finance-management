@@ -10,6 +10,7 @@ import LoadingPage from './components/LoadingPage';
 import { NotificationContainer } from './components/Notification';
 import PanelLayout from './layouts/PanelLayout';
 import PreferencesSync from './components/PreferencesSync';
+import ErrorBoundary from './components/ErrorBoundary';
 
 function AppRoutes() {
   const element = useRoutes(routes);
@@ -41,19 +42,21 @@ const LayoutWrapper = ({ children }: { children: React.ReactNode }) => {
 
 function App() {
   return (
-    <Router>
-      <PreferencesSync />
-      <AuthMiddleware>
-        <LayoutWrapper>
-          <Suspense fallback={
-            <LoadingPage />
-          }>
-            <AppRoutes />
-          </Suspense>
-        </LayoutWrapper>
-      </AuthMiddleware>
-      <NotificationContainer />
-    </Router>
+    <ErrorBoundary>
+      <Router>
+        <PreferencesSync />
+        <AuthMiddleware>
+          <LayoutWrapper>
+            <Suspense fallback={
+              <LoadingPage />
+            }>
+              <AppRoutes />
+            </Suspense>
+          </LayoutWrapper>
+        </AuthMiddleware>
+        <NotificationContainer />
+      </Router>
+    </ErrorBoundary>
   );
 }
 

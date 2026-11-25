@@ -5,7 +5,7 @@ const Category = require('../models/category');
 
 class TransactionService {
   async getAllTransactions(userId, filters = {}) {
-    const { category_id, currency, type, start_date, end_date } = filters;
+    const { category_id, currency, type, start_date, end_date, limit, page } = filters;
     const where = { user_id: userId };
 
     if (category_id) where.category_id = category_id;
@@ -17,11 +17,22 @@ class TransactionService {
       if (end_date) where.date[Op.lte] = end_date;
     }
 
-    return await Transaction.findAll({
+    const queryOptions = {
       where,
       include: [{ model: Category, as: 'category', attributes: ['id', 'name', 'color', 'icon'] }],
       order: [['date', 'DESC'], ['id', 'DESC']]
-    });
+    };
+
+    if (limit !== undefined) {
+      const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 5000);
+      queryOptions.limit = safeLimit;
+      if (page !== undefined) {
+        const safePage = Math.max(Number(page) || 1, 1);
+        queryOptions.offset = (safePage - 1) * safeLimit;
+      }
+    }
+
+    return await Transaction.findAll(queryOptions);
   }
 
   async getTransactionById(id, userId) {

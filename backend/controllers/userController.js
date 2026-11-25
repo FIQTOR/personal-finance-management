@@ -105,7 +105,9 @@ const getUsers = asyncHandler(async (req, res) => {
         throw new AppError("Order must be either 'ASC' or 'DESC'", 400, { code: 'INVALID_ORDER' });
     }
 
-    const offset = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100);
+    const offset = (safePage - 1) * safeLimit;
 
     const whereClause = search
         ? {
@@ -137,15 +139,16 @@ const getUsers = asyncHandler(async (req, res) => {
         },
     ];
 
-    const total = await User.count({ where: whereClause, include: role ? includeClause : undefined });
-
-    const users = await User.findAll({
-        where: whereClause,
-        include: includeClause,
-        order: [[orderBy, orderDirection]],
-        limit: Number(limit),
-        offset,
-    });
+    const [total, users] = await Promise.all([
+        User.count({ where: whereClause, include: role ? includeClause : undefined }),
+        User.findAll({
+            where: whereClause,
+            include: includeClause,
+            order: [[orderBy, orderDirection]],
+            limit: safeLimit,
+            offset,
+        }),
+    ]);
 
     return success(res, {
         message: 'Users retrieved successfully',

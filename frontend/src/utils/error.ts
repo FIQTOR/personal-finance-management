@@ -6,7 +6,16 @@ import axios from 'axios';
  */
 export const getErrorMessage = (error: unknown, fallback = 'Something went wrong'): string => {
     if (axios.isAxiosError(error)) {
-        const data = error.response?.data as { message?: string } | undefined;
+        if (error.code === 'ECONNABORTED') {
+            return 'Request timed out. Please try again.';
+        }
+        if (!error.response && error.message === 'Network Error') {
+            return 'Network error. Please check your connection.';
+        }
+        const data = error.response?.data as { message?: string; errors?: string[] } | undefined;
+        if (Array.isArray(data?.errors) && data.errors.length > 0 && (!data.message || data.message === 'Validation error' || data.message === 'Validation failed')) {
+            return data.errors[0];
+        }
         return data?.message || error.message || fallback;
     }
     if (error instanceof Error) {

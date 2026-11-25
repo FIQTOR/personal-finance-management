@@ -39,10 +39,14 @@ const exportDatabase = asyncHandler(async (req, res) => {
         app_settings: models.AppSetting
     };
 
+    const entries = Object.entries(modelsMap);
+    const results = await Promise.all(
+        entries.map(([, model]) => (model && model.findAll ? model.findAll({ raw: true }) : Promise.resolve([])))
+    );
     const dbTables = {};
-    for (const [key, model] of Object.entries(modelsMap)) {
-        dbTables[key] = model && model.findAll ? await model.findAll({ raw: true }) : [];
-    }
+    entries.forEach(([key], idx) => {
+        dbTables[key] = results[idx];
+    });
 
     if (formatType === 'sql') {
         let sql = `-- DATABASE EXPORT\n-- Exported At: ${new Date().toISOString()}\n\n`;
@@ -119,28 +123,50 @@ const getDashboardAnalytics = asyncHandler(async (req, res) => {
 
     const userId = req.user.id;
 
-    // ---- System user metrics (admin) ----
-    const totalUsers = await User.count();
-    const activeUsers = await UserActivity.count({
-        distinct: true,
-        col: 'user_id',
-        where: { created_at: { [Op.gte]: last24Hours } },
-    });
-    const blockedUsers = await User.count({ where: { is_blocked: true } });
-    const verifiedUsers = await User.count({ where: { is_verified: true } });
-    const newUsersInPeriod = await User.count({ where: { created_at: { [Op.gte]: periodStart } } });
-    const verificationRate = totalUsers > 0 ? Math.round((verifiedUsers / totalUsers) * 100) : 0;
+    // ---- Run independent user, finance, and activity queries in parallel ----
+    const [
+        totalUsers,
+        activeUsers,
+        blockedUsers,
+        verifiedUsers,
+        newUsersInPeriod,
+        transactions,
+        budgets,
+        goals,
+        recentActivities,
+    ] = await Promise.all([
+        User.count(),
+        UserActivity.count({
+            distinct: true,
+            col: 'user_id',
+            where: { created_at: { [Op.gte]: last24Hours } },
+        }),
+        User.count({ where: { is_blocked: true } }),
+        User.count({ where: { is_verified: true } }),
+        User.count({ where: { created_at: { [Op.gte]: periodStart } } }),
+        models.Transaction.findAll({
+            where: { user_id: userId, date: { [Op.gte]: periodStart } },
+            include: [{ association: 'category', attributes: ['id', 'name', 'color', 'type'] }],
+            order: [['date', 'ASC']],
+        }),
+        models.Budget.findAll({
+            where: { user_id: userId, end_date: { [Op.gte]: periodStart } },
+        }),
+        models.Goal.findAll({ where: { user_id: userId } }),
+        UserActivity.findAll({
+            where: { user_id: userId },
+            include: [{ association: 'user', attributes: ['id', 'name'] }],
+            order: [['created_at', 'DESC']],
+            limit: 8,
+        }),
+    ]);
 
-    // ---- Finance metrics (scoped to the current user, within the period) ----
-    const transactions = await models.Transaction.findAll({
-        where: { user_id: userId, date: { [Op.gte]: periodStart } },
-        include: [{ association: 'category', attributes: ['id', 'name', 'color', 'type'] }],
-        order: [['date', 'ASC']],
-    });
+    const verificationRate = totalUsers > 0 ? Math.round((verifiedUsers / totalUsers) * 100) : 0;
 
     let totalIncome = 0;
     let totalExpense = 0;
     const expensesByCategoryMap = {};
+    const spentByCategoryId = {};
     const monthlyMap = {};
 
     for (const t of transactions) {
@@ -156,24 +182,18 @@ const getDashboardAnalytics = asyncHandler(async (req, res) => {
             monthlyMap[monthKey].expense += amount;
             const catName = t.category?.name || 'Uncategorized';
             expensesByCategoryMap[catName] = (expensesByCategoryMap[catName] || 0) + amount;
+            if (t.category_id != null) {
+                spentByCategoryId[t.category_id] = (spentByCategoryId[t.category_id] || 0) + amount;
+            }
         }
     }
 
-    const budgets = await models.Budget.findAll({
-        where: { user_id: userId, end_date: { [Op.gte]: periodStart } },
-    });
     const totalBudgetLimit = budgets.reduce((acc, b) => acc + Number(b.limit_amount), 0);
-    const budgetSpent = budgets.reduce((acc, b) => {
-        const spent = transactions
-            .filter((t) => t.category_id === b.category_id && t.type === 'expense')
-            .reduce((s, t) => s + Number(t.amount), 0);
-        return acc + spent;
-    }, 0);
+    const budgetSpent = budgets.reduce((acc, b) => acc + (spentByCategoryId[b.category_id] || 0), 0);
     const budgetUsagePercent = totalBudgetLimit > 0
         ? Math.min(Math.round((budgetSpent / totalBudgetLimit) * 100), 100)
         : 0;
 
-    const goals = await models.Goal.findAll({ where: { user_id: userId } });
     const currentSavedAmount = goals.reduce((acc, g) => acc + Number(g.current_amount), 0);
     const totalTargetSavings = goals.reduce((acc, g) => acc + Number(g.target_amount), 0);
 
@@ -184,14 +204,6 @@ const getDashboardAnalytics = asyncHandler(async (req, res) => {
             income: Math.round(v.income * 100) / 100,
             expense: Math.round(v.expense * 100) / 100,
         }));
-
-    // ---- Recent activity logs (scoped to the user) ----
-    const recentActivities = await UserActivity.findAll({
-        where: { user_id: userId },
-        include: [{ association: 'user', attributes: ['id', 'name'] }],
-        order: [['created_at', 'DESC']],
-        limit: 8,
-    });
 
     return success(res, {
         message: 'Dashboard analytics retrieved successfully',

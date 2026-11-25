@@ -11,7 +11,7 @@ const AppError = require('../utils/AppError');
 const errorHandler = (err, req, res, next) => {
     let error = err;
 
-    // Normalise known Sequelize errors into operational errors.
+    // Normalise known Sequelize, JWT, Multer and JSON parse errors into operational errors.
     if (error.name === 'SequelizeUniqueConstraintError') {
         const field = error.errors?.[0]?.path;
         error = new AppError(
@@ -25,12 +25,50 @@ const errorHandler = (err, req, res, next) => {
             400,
             { code: 'VALIDATION_ERROR', details: error.errors?.map((e) => e.message) }
         );
+    } else if (error.name === 'SequelizeForeignKeyConstraintError') {
+        error = new AppError(
+            'Referenced record does not exist or is in use',
+            400,
+            { code: 'FOREIGN_KEY_CONSTRAINT' }
+        );
+    } else if (
+        error.name === 'SequelizeConnectionError' ||
+        error.name === 'SequelizeConnectionRefusedError' ||
+        error.name === 'SequelizeHostNotFoundError' ||
+        error.name === 'SequelizeConnectionTimedOutError'
+    ) {
+        error = new AppError(
+            'Database service unavailable',
+            503,
+            { code: 'SERVICE_UNAVAILABLE', isOperational: false }
+        );
+    } else if (error.name === 'SequelizeDatabaseError') {
+        error = new AppError(
+            'Invalid database operation',
+            400,
+            { code: 'DATABASE_ERROR' }
+        );
+    } else if (error.name === 'TokenExpiredError') {
+        error = new AppError('Token expired', 401, { code: 'TOKEN_EXPIRED' });
+    } else if (error.name === 'JsonWebTokenError' || error.name === 'NotBeforeError') {
+        error = new AppError('Invalid or corrupted token', 401, { code: 'TOKEN_INVALID' });
+    } else if (error.name === 'MulterError') {
+        const message =
+            error.code === 'LIMIT_FILE_SIZE'
+                ? 'Uploaded file exceeds the allowed size limit'
+                : error.message || 'File upload error';
+        error = new AppError(message, 400, { code: error.code || 'UPLOAD_ERROR' });
+    } else if (error.type === 'entity.parse.failed') {
+        error = new AppError('Invalid JSON payload', 400, { code: 'INVALID_JSON' });
     }
 
     if (!(error instanceof AppError)) {
-        error = new AppError('Internal server error', error.statusCode || 500, {
-            isOperational: false,
-        });
+        const status = error.statusCode || error.status || 500;
+        error = new AppError(
+            status < 500 && error.message ? error.message : 'Internal server error',
+            status,
+            { isOperational: false }
+        );
     }
 
     // Log full detail server-side.

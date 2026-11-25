@@ -7,12 +7,15 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const { success } = require('../utils/response');
 const activityService = require('../services/activityService');
+const attachAuditUsers = require('../utils/attachAuditUsers');
 
 /** List permissions with pagination and search. */
 const getPermissions = asyncHandler(async (req, res) => {
     const { search = '', page = 1, limit = 10, orderBy = 'created_at', order = 'DESC' } = req.query;
 
-    const offset = (Number(page) - 1) * Number(limit);
+    const safePage = Math.max(Number(page) || 1, 1);
+    const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100);
+    const offset = (safePage - 1) * safeLimit;
     const whereClause = search
         ? {
             [Op.or]: [
@@ -22,27 +25,21 @@ const getPermissions = asyncHandler(async (req, res) => {
         }
         : {};
 
-    const total = await Permission.count({ where: whereClause });
+    const [total, permissions] = await Promise.all([
+        Permission.count({ where: whereClause }),
+        Permission.findAll({
+            where: whereClause,
+            order: [[orderBy, order]],
+            limit: safeLimit,
+            offset,
+        }),
+    ]);
 
-    const permissions = await Permission.findAll({
-        where: whereClause,
-        order: [[orderBy, order]],
-        limit: Number(limit),
-        offset,
-    });
-
-    for (const permission of permissions) {
-        if (permission.created_by) {
-            permission.dataValues.creator = await User.findByPk(permission.created_by, { attributes: ['name'] });
-        }
-        if (permission.updated_by) {
-            permission.dataValues.updater = await User.findByPk(permission.updated_by, { attributes: ['name'] });
-        }
-    }
+    await attachAuditUsers(permissions, User);
 
     return success(res, {
         message: 'Permissions retrieved successfully',
-        data: { permissions, total, page: Number(page), totalPages: Math.ceil(total / limit) },
+        data: { permissions, total, page: safePage, totalPages: Math.ceil(total / safeLimit) },
     });
 });
 
