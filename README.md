@@ -30,10 +30,11 @@ A production-ready, full-stack Personal Finance Management module built with **E
 
 ## 🏗️ Architecture & Tech Stack
 
-### 🟢 Backend (`/backend`)
-- **Framework & ORM**: Express.js & Sequelize ORM (MySQL/MariaDB)
-- **Modularity**: Strict `Model -> Controller -> Service -> Route` separation
-- **Data Export**: `xlsx` library for server-side `.xlsx` spreadsheet generation
+### 🟢 Backend (`/backend` or `/backend-go`)
+- **Node (default)**: Express.js & Sequelize ORM (MySQL/MariaDB)
+- **Go (alternative)**: Gin + GORM (MySQL), same `/api/...` contract
+- **Modularity**: Strict `Model -> Controller/Service -> Route` separation
+- **Data Export**: `xlsx`/CSV export support
 - **API Response Standard**: `{ "success": true, "message": "...", "data": {} }`
 
 ### 🔵 Frontend (`/frontend`)
@@ -77,12 +78,20 @@ A production-ready, full-stack Personal Finance Management module built with **E
 
 ## 💻 Quick Start
 
-### 1. Backend Setup & Migrations
+### 1. Backend Setup (Node)
 ```bash
 cd backend
 npm install
 npx sequelize-cli db:migrate
 npm run dev
+```
+
+### 1b. Backend Setup (Go)
+```bash
+cd backend-go
+cp .env.example .env
+# edit .env with local DB credentials
+go run ./cmd/server
 ```
 
 ### 2. Frontend Setup

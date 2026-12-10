@@ -9,7 +9,8 @@ This document provides comprehensive guidelines on the architecture, coding stan
 ## 1. Tech Stack & Architecture
 
 ### 🟢 Backend Architecture (`/backend`)
-* **Framework:** Express.js (Node.js ≥18)
+* **Framework:** Express.js (Node.js ≥18) — primary backend in `/backend`
+* **Alternative:** Go backend in `/backend-go` (Gin + GORM, same `/api/...` contract)
 * **ORM & Database:** Sequelize ORM with `mysql2` driver (MySQL/MariaDB; Postgres supported via `DB_DIALECT=pg`)
 * **Authentication & Authorization:**
   * JWT (`jsonwebtoken`) & Cookie Session (`cookie-parser`, `express-session`)
@@ -158,6 +159,16 @@ Run the following commands inside the `backend/` directory:
   ```
 
 > **Env files:** `config/env.js` loads `.env` (production) or `.env.{NODE_ENV}` with fail-fast validation. Required: `DB_HOST, DB_NAME, DB_USER, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET`. Copy `.env.example` → `.env.development` / `.env.test` before first run. `GOOGLE_CLIENT_ID` is required at boot (Passport strategy).
+
+### 🟦 Go Backend Commands (`/backend-go`)
+Run inside `backend-go/`:
+```bash
+go run ./cmd/server       # dev
+# or build
+go build -o bin/server ./cmd/server
+./bin/server
+```
+Env: copy `.env.example` → `.env` and fill DB credentials/secrets. `go test ./...` (if tests added).
 
 ---
 
