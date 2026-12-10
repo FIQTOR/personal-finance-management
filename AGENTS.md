@@ -8,56 +8,26 @@ This document provides comprehensive guidelines on the architecture, coding stan
 
 ## 1. Tech Stack & Architecture
 
-### 🟢 Backend Architecture (`/backend`)
-* **Framework:** Express.js (Node.js ≥18) — primary backend in `/backend`
-* **Alternative:** Go backend in `/backend-go` (Gin + GORM, same `/api/...` contract)
-* **ORM & Database:** Sequelize ORM with `mysql2` driver (MySQL/MariaDB; Postgres supported via `DB_DIALECT=pg`)
-* **Authentication & Authorization:**
-  * JWT (`jsonwebtoken`) & Cookie Session (`cookie-parser`, `express-session`)
-  * OAuth 2.0 Integration via `passport` & `passport-google-oauth20`
-  * Password Hashing via `bcryptjs`
-* **File Uploads:** `multer` (avatars uploaded to Google Drive via `googleapis`)
-* **Mail Service:** `nodemailer`
+### 🟢 Backend Architecture (`/backend-go`)
+* **Framework:** Go (Gin)
+* **ORM & Database:** GORM with MySQL driver
+* **Authentication & Authorization:** JWT access tokens + HttpOnly refresh cookie; RBAC via permissions
 * **Spreadsheet Export:** `xlsx` (transaction export)
 * **Folder Structure & Key Components:**
-  * `config/`: `env.js` (validated env loader), `database.js`, `config.js`.
-  * `controllers/`: HTTP request handling & response logic (kept thin). Auth controllers + finance controllers (class-based singletons delegating to services).
-  * `middlewares/`: auth (`verifyToken`), authorization (`checkPermission`), validation (`validate`), security headers, rate limiting, logging, error handling (`errorHandler`, `notFound`).
-  * `models/`: Sequelize table schema definitions (each with explicit `tableName`); `index.js` is a pure barrel.
-  * `migrations/`: Sequelize CLI database schema migration scripts.
-  * `routes/`: Route definitions split per domain; `routes.js` re-exports them.
-  * `seeders/`: Sequelize CLI initial/dummy database seeders.
-  * `services/`: Business services — auth/RBAC (`tokenService`, `authService`, `loginAttemptService`, `activityService`, `mailer`) and finance (`categoryService`, `transactionService`, `budgetService`, `goalService`).
-  * `utils/`: Helpers (`AppError`, `asyncHandler`, `response`, `cookies`, `password`, `tokenHash`, `sanitize`, `startupBanner`).
-  * `validators/`: Request validation schemas (`object`, `string`, `boolean`, `oneOf`, `number`).
-  * `tests/`: Jest unit + supertest smoke tests.
-  * `views/`: EJS views (`index.ejs`).
-  * `index.js`: Server entry point (wires security middleware → routes → 404 → error handler).
+  * `cmd/server/`: entry point (`main.go`)
+  * `internal/config/`: env loader
+  * `internal/database/`: DB connection
+  * `internal/models/`: GORM models
+  * `internal/handlers/`: HTTP handlers
+  * `internal/middleware/`: auth, rate limiting
+  * `internal/router/`: route registration
+  * `internal/utils/`: helpers
 
 **Key backend conventions:**
-- **Env:** all env access goes through `config/env.js` (validated, fail-fast). Never read `process.env` in controllers/services (only `config/env.js` and the `DEBUG_ERRORS` check in `errorHandler.js` may).
-- **Errors:** throw `AppError`; wrap async handlers with `utils/asyncHandler`; the central `middlewares/errorHandler.js` formats responses.
-- **Responses:** use `utils/response.js` → `success(res, { statusCode, message, data })`.
-- **Tokens:** refresh / reset / verification tokens are stored **hashed** (SHA-256). The access token payload is minimal `{ id, role }` — the client fetches the full user object from `GET /api/get-auth-permissions`.
-- **User model scope:** `password`, `google_id`, `last_password_change` are excluded by default; auth flows opt in via `User.scope('withSecrets')`.
-- **Auth route mounting:** routers that expose mixed public/protected paths (`authRoutes`, `activityRoutes`, `appSettingRoutes`, `financeRoutes` — all mounted at the API root) apply middleware **per-route** (not a blanket `router.use`) so unknown paths fall through to the 404 handler.
-- **Finance ownership:** every finance query is scoped by `user_id` at the **service** layer — never trust a client-supplied owner id.
-
-**Finance domain (models → services → routes):**
-| Entity | Model (table) | Service | Key fields | Ownership |
-|---|---|---|---|---|
-| Category | `category` (`categories`) | `categoryService` | `name`, `type` (`income`/`expense`), `icon`, `color` | `user_id` |
-| Transaction | `transaction` (`transactions`) | `transactionService` | `category_id`, `amount`, `currency`, `type`, `date`, `notes` | `user_id` |
-| Budget | `budget` (`budgets`) | `budgetService` | `category_id`, `limit_amount`, `currency`, `start_date`, `end_date` | `user_id` |
-| Goal | `goal` (`goals`) | `goalService` | `name`, `target_amount`, `current_amount`, `currency`, `deadline` | `user_id` |
-| AppSetting | `app_setting` (`app_settings`) | `appSettingController` | `key`, `value` (allow-list: `default_currency`, `default_language`) | global |
-
-**Main Dependencies (`backend/package.json`):**
-- **Core:** `express`, `dotenv`, `cors`, `cookie-parser`
-- **Database & ORM:** `sequelize`, `mysql2` (`sequelize-cli` as devDependency)
-- **Auth & Security:** `jsonwebtoken`, `bcryptjs`, `passport`, `passport-google-oauth20`, `express-session`
-- **Utilities:** `nodemailer`, `multer`, `googleapis`, `xlsx`
-- **Dev Tools:** `nodemon`, `jest`, `supertest`
+- **Env:** loaded from `.env` (see `.env.example`).
+- **Responses:** `{ success, message, data }`.
+- **Tokens:** access token minimal `{ id, role }`; refresh token in HttpOnly cookie.
+- **Finance ownership:** every finance query is scoped by authenticated `user_id`.
 
 ---
 
@@ -138,29 +108,7 @@ This document provides comprehensive guidelines on the architecture, coding stan
 
 ## 3. Commands & Scripts
 
-### 🟢 Backend Commands (`/backend`)
-Run the following commands inside the `backend/` directory:
-
-* **Start Local Dev Server:**
-  ```bash
-  npm run dev          # nodemon
-  npm start            # node (production)
-  ```
-* **Run Tests:**
-  ```bash
-  npm test             # jest
-  ```
-* **Database (npm script shortcuts):**
-  ```bash
-  npm run migrate         # sequelize-cli db:migrate
-  npm run migrate:undo    # undo last migration
-  npm run migrate:fresh   # undo all + re-migrate
-  npm run seed            # run all seeders
-  ```
-
-> **Env files:** `config/env.js` loads `.env` (production) or `.env.{NODE_ENV}` with fail-fast validation. Required: `DB_HOST, DB_NAME, DB_USER, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET`. Copy `.env.example` → `.env.development` / `.env.test` before first run. `GOOGLE_CLIENT_ID` is required at boot (Passport strategy).
-
-### 🟦 Go Backend Commands (`/backend-go`)
+### 🟢 Backend Commands (`/backend-go`)
 Run inside `backend-go/`:
 ```bash
 go run ./cmd/server       # dev
@@ -168,7 +116,8 @@ go run ./cmd/server       # dev
 go build -o bin/server ./cmd/server
 ./bin/server
 ```
-Env: copy `.env.example` → `.env` and fill DB credentials/secrets. `go test ./...` (if tests added).
+Env: copy `.env.example` → `.env` and fill DB credentials/secrets.
+
 
 ---
 
@@ -211,7 +160,7 @@ Run the following commands inside the `frontend/` directory:
 
 ## 📝 API & Type Sync Rules
 - **Single Source of Truth:** Whenever you update a backend controller or DB model, immediately update the corresponding TypeScript interface in `frontend/src/types/` (`index.ts` for auth, `finance.ts` for domain).
-- **Sync Env Examples:** Whenever a new environment variable is introduced, immediately add its template key to `backend/.env.example` **and** to `backend/config/env.js` (env is validated fail-fast).
+- **Sync Env Examples:** Whenever a new environment variable is introduced, immediately add its template key to `backend-go/.env.example`.
 - **Migrations First:** Schema changes go through a new `migrations/` file (never rely on `sequelize.sync`). Renumber sequentially after the latest (`202400018`…).
 
 ## 🔐 Security Invariants (do not regress)

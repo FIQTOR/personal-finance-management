@@ -1,6 +1,6 @@
 # 💰 Personal Finance Management Module
 
-A production-ready, full-stack Personal Finance Management module built with **Express.js (Sequelize ORM)** and **React 19 (TypeScript + Vite)**, featuring strict MVC modularity, multi-currency support, budget tracking, financial goals, and Excel exporting.
+A production-ready, full-stack Personal Finance Management module built with **Go (Gin + GORM)** and **React 19 (TypeScript + Vite)**, featuring strict MVC modularity, multi-currency support, budget tracking, financial goals, and Excel exporting.
 
 ---
 
@@ -34,9 +34,8 @@ A production-ready, full-stack Personal Finance Management module built with **E
 
 ## 🏗️ Architecture & Tech Stack
 
-### 🟢 Backend (`/backend` or `/backend-go`)
-- **Node (default)**: Express.js & Sequelize ORM (MySQL/MariaDB)
-- **Go (alternative)**: Gin + GORM (MySQL), same `/api/...` contract
+### 🟢 Backend (`/backend-go`)
+- **Go**: Gin + GORM (MySQL)
 - **Modularity**: Strict `Model -> Controller/Service -> Route` separation
 - **Data Export**: `xlsx`/CSV export support
 - **API Response Standard**: `{ "success": true, "message": "...", "data": {} }`
@@ -82,15 +81,7 @@ A production-ready, full-stack Personal Finance Management module built with **E
 
 ## 💻 Quick Start
 
-### 1. Backend Setup (Node)
-```bash
-cd backend
-npm install
-npx sequelize-cli db:migrate
-npm run dev
-```
-
-### 1b. Backend Setup (Go)
+### 1. Backend Setup (Go)
 ```bash
 cd backend-go
 cp .env.example .env
