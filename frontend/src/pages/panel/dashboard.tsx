@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -59,6 +60,15 @@ interface DashboardAnalytics {
     };
     monthlyTrends?: MonthlyTrend[];
     expensesByCategory?: Record<string, number>;
+    recentActivities?: { id: number; activity_type: string; description?: string; created_at?: string; user?: { name?: string } }[];
+}
+
+interface Activity {
+    id: number;
+    activity_type: string;
+    description?: string;
+    created_at?: string;
+    user?: { name?: string };
 }
 
 const fmtMoney = (v: number) =>
@@ -67,16 +77,18 @@ const fmtMoney = (v: number) =>
 export default function Dashboard() {
 
     const { notify } = useNotification();
+    const navigate = useNavigate();
     const [analytics, setAnalytics] = useState<DashboardAnalytics | null>(null);
     const [transactions, setTransactions] = useState<Transaction[]>([]);
     const [loading, setLoading] = useState(true);
+    const [bellOpen, setBellOpen] = useState(false);
 
     const fetchData = useCallback(async () => {
         try {
             setLoading(true);
             const [aRes, tRes] = await Promise.all([
                 apiClient.get('/analytics/dashboard'),
-                apiClient.get('/transactions')
+                apiClient.get('/transactions', { params: { limit: 8 } })
             ]);
             setAnalytics(aRes.data?.data || null);
             const tx = tRes.data?.data;
@@ -102,13 +114,11 @@ export default function Dashboard() {
 
     // Line chart (market overview) — income & expense trends
     const lineData = {
-        labels: monthlyTrends.length
-            ? monthlyTrends.map((t) => t.month)
-            : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+        labels: monthlyTrends.map((t) => t.month),
         datasets: [
             {
                 label: 'Income',
-                data: monthlyTrends.length ? monthlyTrends.map((t) => t.income) : [4, 5, 6, 8, 7, 9, 10, 11, 12],
+                data: monthlyTrends.map((t) => t.income),
                 borderColor: '#a855f7',
                 backgroundColor: 'rgba(168,85,247,0.15)',
                 tension: 0.4,
@@ -117,7 +127,7 @@ export default function Dashboard() {
             },
             {
                 label: 'Expense',
-                data: monthlyTrends.length ? monthlyTrends.map((t) => t.expense) : [3, 4, 3.5, 6, 5, 7, 6.5, 8, 7.5],
+                data: monthlyTrends.map((t) => t.expense),
                 borderColor: '#3b82f6',
                 backgroundColor: 'rgba(59,130,246,0.15)',
                 tension: 0.4,
@@ -126,9 +136,7 @@ export default function Dashboard() {
             },
             {
                 label: 'Net',
-                data: monthlyTrends.length
-                    ? monthlyTrends.map((t) => t.income - t.expense)
-                    : [1, 1, 2.5, 2, 2, 2, 3.5, 3, 4.5],
+                data: monthlyTrends.map((t) => t.income - t.expense),
                 borderColor: '#22c55e',
                 backgroundColor: 'rgba(34,197,94,0.15)',
                 tension: 0.4,
@@ -156,16 +164,11 @@ export default function Dashboard() {
     };
 
     // Bar chart
-    const barLabels = monthlyTrends.length
-        ? monthlyTrends.map((t) => t.month)
-        : ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
     const barData = {
-        labels: barLabels,
+        labels: monthlyTrends.map((t) => t.month),
         datasets: [
             {
-                data: monthlyTrends.length
-                    ? monthlyTrends.map((t) => t.expense)
-                    : [6, 4, 8, 5, 3, 7, 2, 4],
+                data: monthlyTrends.map((t) => t.expense),
                 backgroundColor: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#a855f7', '#6366f1', '#ec4899', '#64748b'],
                 borderRadius: 6,
                 borderSkipped: false
@@ -202,26 +205,50 @@ export default function Dashboard() {
             <header className="flex items-center justify-between px-6 py-4">
                 <div className="text-xl font-bold">Datara</div>
                 <nav className="bg-[#181b1e] rounded-full px-2 py-1 flex items-center gap-1">
-                    {['Dashboard', 'Investment', 'Cards', 'Savings', 'Activity'].map((tab) => (
+                    {[
+                        { label: 'Dashboard', to: '/panel/dashboard' },
+                        { label: 'Transactions', to: '/panel/finance/transactions' },
+                        { label: 'Budgets', to: '/panel/finance/budgets' },
+                        { label: 'Goals', to: '/panel/finance/goals' },
+                        { label: 'Recurring', to: '/panel/finance/recurring' },
+                    ].map((tab) => (
                         <button
-                            key={tab}
+                            key={tab.label}
+                            onClick={() => navigate(tab.to)}
                             className={`px-4 py-1.5 rounded-full text-sm font-medium transition ${
-                                tab === 'Dashboard'
+                                tab.label === 'Dashboard'
                                     ? 'bg-[#ff5c28] text-white'
                                     : 'text-gray-400 hover:text-white'
                             }`}
                         >
-                            {tab}
+                            {tab.label}
                         </button>
                     ))}
                 </nav>
                 <div className="flex items-center gap-3">
-                    <button className="w-9 h-9 rounded-full bg-[#181b1e] flex items-center justify-center text-gray-300 hover:text-white">
+                    <button onClick={() => navigate('/settings')} className="w-9 h-9 rounded-full bg-[#181b1e] flex items-center justify-center text-gray-300 hover:text-white">
                         <TbSettings size={16} />
                     </button>
-                    <button className="w-9 h-9 rounded-full bg-[#181b1e] flex items-center justify-center text-gray-300 hover:text-white">
-                        <TbBell size={16} />
-                    </button>
+                    <div className="relative">
+                        <button onClick={() => setBellOpen((v) => !v)} className="w-9 h-9 rounded-full bg-[#181b1e] flex items-center justify-center text-gray-300 hover:text-white">
+                            <TbBell size={16} />
+                        </button>
+                        {bellOpen && (
+                            <div className="absolute right-0 mt-2 w-72 bg-[#1f2327] rounded-xl shadow-lg border border-white/10 z-50 p-3 max-h-80 overflow-auto">
+                                <p className="text-xs font-semibold text-gray-400 mb-2">Notifications</p>
+                                {(analytics?.recentActivities || []).length === 0 ? (
+                                    <p className="text-xs text-gray-500">No recent activity.</p>
+                                ) : (
+                                    (analytics?.recentActivities || []).map((a: Activity) => (
+                                        <div key={a.id} className="py-2 border-b border-white/5 last:border-0">
+                                            <p className="text-xs text-white">{a.activity_type}</p>
+                                            <p className="text-[10px] text-gray-400">{a.description || ''}</p>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        )}
+                    </div>
                     <div className="w-9 h-9 rounded-full bg-[#181b1e] flex items-center justify-center text-sm font-semibold">
                         WG
                     </div>
@@ -248,7 +275,7 @@ export default function Dashboard() {
                             <div className="bg-[#1f2327] rounded-2xl p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="font-semibold">Market overview</h3>
-                                    <button className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
+                                    <button onClick={() => navigate('/panel/finance/transactions')} className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
                                         <TbArrowUpRight size={14} />
                                     </button>
                                 </div>
@@ -280,7 +307,7 @@ export default function Dashboard() {
                             <div className="bg-[#1f2327] rounded-2xl p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="font-semibold">News feed</h3>
-                                    <button className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
+                                    <button onClick={() => navigate('/panel/finance/transactions')} className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
                                         <TbArrowUpRight size={14} />
                                     </button>
                                 </div>
@@ -305,7 +332,7 @@ export default function Dashboard() {
                                                             <p className="text-xs text-gray-400">{u.handle}</p>
                                                         </div>
                                                     </div>
-                                                    <button className="text-xs px-3 py-1 rounded-full bg-[#2a2f34] text-white hover:bg-[#3a3f44]">
+                                                    <button onClick={() => notify(`Followed ${u.name}`, 'success')} className="text-xs px-3 py-1 rounded-full bg-[#2a2f34] text-white hover:bg-[#3a3f44]">
                                                         Follow
                                                     </button>
                                                 </div>
@@ -359,7 +386,7 @@ export default function Dashboard() {
                             <div className="bg-[#1f2327] rounded-2xl p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="font-semibold">Recent transactions</h3>
-                                    <button className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
+                                    <button onClick={() => navigate('/panel/finance/transactions')} className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
                                         <TbArrowUpRight size={14} />
                                     </button>
                                 </div>
@@ -397,7 +424,7 @@ export default function Dashboard() {
                             <div className="bg-[#1f2327] rounded-2xl p-6">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="font-semibold">Risk analysis</h3>
-                                    <button className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
+                                    <button onClick={() => navigate('/panel/finance/budgets')} className="w-8 h-8 rounded-full bg-[#2a2f34] flex items-center justify-center text-gray-300">
                                         <TbArrowUpRight size={14} />
                                     </button>
                                 </div>
@@ -422,7 +449,7 @@ export default function Dashboard() {
                             </div>
 
                             {/* Quick add */}
-                            <button className="w-full py-3 rounded-2xl bg-[#ff5c28] text-white font-semibold flex items-center justify-center gap-2 hover:bg-[#e54f1f] transition">
+                            <button onClick={() => navigate('/panel/finance/transactions')} className="w-full py-3 rounded-2xl bg-[#ff5c28] text-white font-semibold flex items-center justify-center gap-2 hover:bg-[#e54f1f] transition">
                                 <TbPlus size={16} /> Add transaction
                             </button>
                         </div>

@@ -120,7 +120,19 @@ func (h *Handler) TxnList(c *gin.Context) {
 	if t := c.Query("type"); t != "" {
 		q = q.Where("type = ?", t)
 	}
-	q.Preload("Category").Find(&list)
+	if cur := c.Query("currency"); cur != "" {
+		q = q.Where("currency = ?", cur)
+	}
+	q = q.Preload("Category").Order("date DESC, id DESC")
+	if l := c.Query("limit"); l != "" {
+		if n, err := strconv.Atoi(l); err == nil && n > 0 {
+			if n > 5000 {
+				n = 5000
+			}
+			q = q.Limit(n)
+		}
+	}
+	q.Find(&list)
 	c.JSON(http.StatusOK, utils.Ok(list, "Transactions retrieved"))
 }
 
