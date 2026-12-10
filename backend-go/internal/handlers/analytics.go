@@ -45,11 +45,11 @@ func (h *Handler) DashboardAnalytics(c *gin.Context) {
 
 	var (
 		totalUsers, activeUsers, blockedUsers, verifiedUsers, newUsers int64
-		transactions                                                []models.Transaction
-		budgets                                                     []models.Budget
-		goals                                                       []models.Goal
-		activities                                                  []models.UserActivity
-		currentUser                                                 models.User
+		transactions                                                   []models.Transaction
+		budgets                                                        []models.Budget
+		goals                                                          []models.Goal
+		activities                                                     []models.UserActivity
+		currentUser                                                    models.User
 	)
 	var wg sync.WaitGroup
 	run := func(fn func()) {
@@ -60,7 +60,9 @@ func (h *Handler) DashboardAnalytics(c *gin.Context) {
 		}()
 	}
 	run(func() { h.DB.Model(&models.User{}).Count(&totalUsers) })
-	run(func() { h.DB.Model(&models.UserActivity{}).Distinct("user_id").Where("created_at >= ?", last24h).Count(&activeUsers) })
+	run(func() {
+		h.DB.Model(&models.UserActivity{}).Distinct("user_id").Where("created_at >= ?", last24h).Count(&activeUsers)
+	})
 	run(func() { h.DB.Model(&models.User{}).Where("is_blocked = ?", true).Count(&blockedUsers) })
 	run(func() { h.DB.Model(&models.User{}).Where("is_verified = ?", true).Count(&verifiedUsers) })
 	run(func() { h.DB.Model(&models.User{}).Where("created_at >= ?", periodStart).Count(&newUsers) })
@@ -190,14 +192,14 @@ func (h *Handler) DashboardAnalytics(c *gin.Context) {
 
 	c.JSON(http.StatusOK, utils.Ok(map[string]interface{}{
 		"summary": map[string]interface{}{
-			"totalIncome":       round2(totalIncome),
-			"totalExpense":      round2(totalExpense),
-			"netBalance":        round2(totalIncome - totalExpense),
+			"totalIncome":        round2(totalIncome),
+			"totalExpense":       round2(totalExpense),
+			"netBalance":         round2(totalIncome - totalExpense),
 			"budgetUsagePercent": budgetUsagePercent,
-			"totalBudgetLimit":  round2(totalBudgetLimit),
+			"totalBudgetLimit":   round2(totalBudgetLimit),
 			"currentSavedAmount": round2(currentSavedAmount),
 			"totalTargetSavings": round2(totalTargetSavings),
-			"totalUsers":        totalUsers,
+			"totalUsers":         totalUsers,
 		},
 		"monthlyTrends":      monthlyTrends,
 		"expensesByCategory": expensesByCategory,
