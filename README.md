@@ -10,9 +10,13 @@ A production-ready, full-stack Personal Finance Management module built with **E
 | :---: | :---: |
 | ![Landing](docs/screenshots/landing.png) | ![Transactions](docs/screenshots/transactions.png) |
 
-**Finance Dashboard** — net balance, income/expense trends and budget usage.
+| Budgets | Goals |
+| :---: | :---: |
+| ![Budgets](docs/screenshots/budgets.png) | ![Goals](docs/screenshots/goals.png) |
 
-![Dashboard](docs/screenshots/dashboard.png)
+| Recurring | Finance Dashboard |
+| :---: | :---: |
+| ![Recurring](docs/screenshots/recurring.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
 ---
 
