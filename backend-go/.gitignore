@@ -1,0 +1,20 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+go-server-bin
+/tmp
+
+# Test binary
+*.test
+
+# Output
+*.out
+coverage/
