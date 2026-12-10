@@ -18,6 +18,10 @@ A production-ready, full-stack Personal Finance Management module built with **G
 | :---: | :---: |
 | ![Recurring](docs/screenshots/recurring.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
+| Overview | Transactions |
+| :---: | :---: |
+| ![Overview](docs/screenshots/overview.png) | ![Transactions](docs/screenshots/transactions.png) |
+
 ---
 
 ## 🌟 Key Features
