@@ -2,6 +2,7 @@ package router
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/personal-finance-management/backend/internal/config"
@@ -48,13 +49,14 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	api := r.Group("/api")
 	{
 		api.GET("/", h.Health)
+		api.GET("/health", h.Health)
 
 		// auth
 		api.GET("/check-setup", h.CheckSetup)
-		api.POST("/setup", h.Setup)
+		api.POST("/setup", middleware.RateLimit(5, time.Minute*15), h.Setup)
+		api.POST("/signin", middleware.RateLimit(10, time.Minute*15), h.Signin)
 		api.GET("/checkauth", h.CheckAuth)
 		api.GET("/token", h.RefreshToken)
-		api.POST("/signin", h.Signin)
 		api.DELETE("/signout", middleware.AuthRequired(cfg), h.Signout)
 		api.GET("/verify-email", h.VerifyEmail)
 		api.GET("/resend-verification-email", middleware.AuthRequired(cfg), h.ResendVerification)
