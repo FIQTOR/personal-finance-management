@@ -18,7 +18,7 @@ func (h *Handler) ListRoles(c *gin.Context) {
 	}
 	var roles []models.Role
 	h.DB.Preload("Permissions").Find(&roles)
-	c.JSON(http.StatusOK, utils.Ok(roles, "Roles retrieved"))
+	c.JSON(http.StatusOK, utils.Ok(map[string]interface{}{"roles": roles, "total": len(roles)}, "Roles retrieved"))
 }
 
 func (h *Handler) CreateRole(c *gin.Context) {

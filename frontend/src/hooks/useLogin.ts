@@ -6,10 +6,12 @@
  */
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
 import { useAppDispatch } from '@/store/hooks';
-import { refreshToken } from '@/store/authSlice';
+import { loginSuccess } from '@/store/authSlice';
 import authApi from '@/services/authApi';
-import type { ApiResponse } from '@/types';
+import apiClient from '@/services/apiClient';
+import type { ApiResponse, DecodedToken, Permission, User } from '@/types';
 
 interface FieldErrors {
     email: string;
@@ -57,14 +59,34 @@ export const useLogin = () => {
 
         try {
             setIsLoading(true);
-            await authApi.login({ email, password, remember_me: rememberMe });
-            const result = await dispatch(refreshToken());
+            const res = await authApi.login({ email, password, remember_me: rememberMe });
+            const accessToken = res.data.data.accessToken;
+            const decoded = jwtDecode<DecodedToken>(accessToken);
 
-            if (refreshToken.fulfilled.match(result)) {
-                navigate(redirectTarget, { replace: true });
-            } else {
-                throw new Error('Failed to update auth state');
-            }
+            const permissionsRes = await apiClient.get<
+                ApiResponse<{ user: Omit<User, 'role'>; permissions: Permission[] }>
+            >('/get-auth-permissions', {
+                headers: { Authorization: `Bearer ${accessToken}` },
+                skipAuthRefresh: true,
+            });
+
+            const { user, permissions } = permissionsRes.data.data;
+            dispatch(
+                loginSuccess({
+                    user: {
+                        ...user,
+                        role: {
+                            name: decoded.role ?? '',
+                            permissions,
+                        },
+                    } as User,
+                    accessToken,
+                    expire: decoded.exp,
+                    blocked: (user as User).is_blocked ?? false,
+                })
+            );
+
+            navigate(redirectTarget, { replace: true });
         } catch (error: unknown) {
             const err = error as { response?: { data?: ApiResponse } };
             setResponse(

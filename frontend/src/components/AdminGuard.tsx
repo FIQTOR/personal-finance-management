@@ -22,6 +22,11 @@ export default function AdminGuard({ children }: AdminGuardProps) {
         return <NotFound />;
     }
 
+    // Non-panel pages (profile, settings, etc.) are not subject to panel-route checks.
+    if (!location.pathname.startsWith('/panel')) {
+        return <>{children}</>;
+    }
+
     // Rule 2: If route does not exist -> return 404 NotFound
     if (!isValidPanelRoute(location.pathname)) {
         return <NotFound />;

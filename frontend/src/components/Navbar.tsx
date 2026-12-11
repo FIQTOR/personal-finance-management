@@ -248,7 +248,7 @@ const Navbar = () => {
                                     className="absolute -inset-2 rounded-full bg-gradient-to-r from-emerald-500/50 via-teal-400/40 to-blue-500/50 blur-lg pointer-events-none"
                                 />
                                 <Link to="/" className="relative z-10 flex items-center gap-3">
-                                    <img src="/img/icon.webp" alt="icon" className='w-8 h-8 md:w-10 md:h-10 rounded-full shadow-md border border-white/20 dark:border-neutral-700/50' />
+                                    <img src="/logo.svg" alt="IARTY logo" className='w-8 h-8 md:w-10 md:h-10 object-contain' />
                                 </Link>
                             </motion.div>
 

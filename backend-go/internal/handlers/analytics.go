@@ -25,7 +25,7 @@ func resolvePeriodDays(period, timeRange string) int {
 	if v, ok := m[timeRange]; ok {
 		return v
 	}
-	return 30
+	return 3650
 }
 
 func round2(v float64) float64 {

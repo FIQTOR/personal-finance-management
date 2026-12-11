@@ -129,7 +129,7 @@ func (h *Handler) GetUser(c *gin.Context) {
 		c.JSON(http.StatusNotFound, utils.ErrResp("User not found"))
 		return
 	}
-	c.JSON(http.StatusOK, utils.Ok(user, "User retrieved"))
+	c.JSON(http.StatusOK, utils.Ok(map[string]interface{}{"user": user}, "User retrieved"))
 }
 
 func (h *Handler) UpdateUser(c *gin.Context) {

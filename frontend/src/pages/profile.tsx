@@ -54,10 +54,10 @@ const Profile = () => {
                     >
                         <div className="w-36 h-36 rounded-full overflow-hidden ring-4 ring-emerald-500/20 shadow-lg relative bg-neutral-100 dark:bg-neutral-800">
                             <img
-                                src={user.avatar_url || "./img/default-profile.png"}
+                                src={user.avatar_url || "/img/default-profile.png"}
                                 alt={user.name}
                                 className="w-full h-full object-cover"
-                                onError={(e) => { (e.target as HTMLImageElement).src = "./img/default-profile.png"; }}
+                                onError={(e) => { (e.target as HTMLImageElement).src = "/img/default-profile.png"; }}
                             />
                             {isHovered && (
                                 <button

@@ -45,11 +45,11 @@ const ActivitiesMenu = () => {
             const response = await apiClient.get(`/activities?${params}`
             );
 
-            setActivities(response.data.data.activities);
+            setActivities(response?.data?.data?.activities || []);
             setPagination({
-                total: response.data.data.pagination.total,
-                page: response.data.data.pagination.page,
-                pages: response.data.data.pagination.pages
+                total: response?.data?.data?.pagination?.total ?? 0,
+                page: response?.data?.data?.pagination?.page ?? 1,
+                pages: response?.data?.data?.pagination?.pages ?? 1
             });
         } catch (error) {
             console.error('Failed to fetch activities:', error);

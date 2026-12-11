@@ -1,8 +1,8 @@
 
 
 import AppConfig from '@/config/AppConfig'
-import { selectAuth } from '@/store/authSlice'
-import { useAppSelector } from '@/store/hooks'
+import { selectAuth, setUser } from '@/store/authSlice'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import apiClient from '@/services/apiClient';
 import React, { useState, useRef, useEffect } from 'react'
 import { TbArrowLeft, TbCheck, TbKey, TbUpload, TbUser, TbCamera } from 'react-icons/tb'
@@ -18,6 +18,7 @@ interface FeedbackResponse {
 
 const AccountMenu = () => {
     const { user } = useAppSelector(selectAuth)
+    const dispatch = useAppDispatch()
 
     const [previewImage, setPreviewImage] = useState<string | null>(null);
     const [showCropModal, setShowCropModal] = useState(false);
@@ -154,6 +155,9 @@ const AccountMenu = () => {
                 }
 
                 setPreviewImage(croppedImage);
+                if (res.data?.data?.avatar_url && user) {
+                    dispatch(setUser({ ...user, avatar_url: res.data.data.avatar_url }));
+                }
                 setShowCropModal(false);
                 setTempImage(null);
                 setResponse({ status: 'success', message: 'Profile picture updated successfully!' });
@@ -294,14 +298,14 @@ const AccountMenu = () => {
                                             ? user?.avatar_url
                                             : user?.avatar_url
                                                 ? `${(AppConfig.baseApiUrl)?.replace('/api', '')}/${user?.avatar_url}`
-                                                : "./img/default-profile.png"
+                                                : "/img/default-profile.png"
                                         )
                                     }
                                     alt={`${user?.name || 'User'}'s Profile Picture`}
                                     className="w-full h-full object-cover"
                                     referrerPolicy="no-referrer"
                                     onError={(e) => {
-                                        (e.target as HTMLImageElement).src = "./img/default-profile.png";
+                                        (e.target as HTMLImageElement).src = "/img/default-profile.png";
                                     }}
                                 />
                             </div>

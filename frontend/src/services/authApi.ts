@@ -7,47 +7,47 @@
  * NOTE: Self-registration is disabled (setup-only). There is no `signup`.
  */
 import apiClient from './apiClient';
-import { BASE_API_URL } from '@/constants';
+
 import type { ApiResponse, LoginCredentials } from '@/types';
 
 export const authApi = {
     checkSetup: () =>
-        apiClient.get<ApiResponse<{ setupRequired: boolean }>>(`${BASE_API_URL}/check-setup`),
+        apiClient.get<ApiResponse<{ setupRequired: boolean }>>('/check-setup'),
 
     setup: (payload: { name: string; email: string; password: string; currency?: string; language?: string }) =>
-        apiClient.post<ApiResponse<{ accessToken: string }>>(`${BASE_API_URL}/setup`, payload),
+        apiClient.post<ApiResponse<{ accessToken: string }>>('/setup', payload),
 
     login: (credentials: LoginCredentials) =>
-        apiClient.post<ApiResponse<{ accessToken: string }>>(`${BASE_API_URL}/signin`, credentials),
+        apiClient.post<ApiResponse<{ accessToken: string }>>('/signin', credentials),
 
-    logout: () => apiClient.delete(`${BASE_API_URL}/signout`),
+    logout: () => apiClient.delete('/signout'),
 
-    checkAuth: () => apiClient.get<ApiResponse<{ auth: boolean }>>(`${BASE_API_URL}/checkauth`),
+    checkAuth: () => apiClient.get<ApiResponse<{ auth: boolean }>>('/checkauth'),
 
-    resendVerification: () => apiClient.get(`${BASE_API_URL}/resend-verification-email`),
+    resendVerification: () => apiClient.get('/resend-verification-email'),
 
     verifyEmail: (token: string) =>
-        apiClient.get(`${BASE_API_URL}/verify-email`, { params: { token } }),
+        apiClient.get('/verify-email', { params: { token } }),
 
     requestPasswordReset: (email: string) =>
-        apiClient.post(`${BASE_API_URL}/forgot-password`, { email }),
+        apiClient.post('/forgot-password', { email }),
 
     checkResetToken: (token: string) =>
-        apiClient.get(`${BASE_API_URL}/check-reset-password-token`, { params: { token } }),
+        apiClient.get('/check-reset-password-token', { params: { token } }),
 
     resetPassword: (token: string, newPassword: string) =>
-        apiClient.post(`${BASE_API_URL}/reset-password`, { token, newPassword }),
+        apiClient.post('/reset-password', { token, newPassword }),
 
-    updateProfile: (name: string) => apiClient.put(`${BASE_API_URL}/profile`, { name }),
+    updateProfile: (name: string) => apiClient.put('/profile', { name }),
 
     updateAvatar: (formData: FormData) =>
-        apiClient.put(`${BASE_API_URL}/profile/avatar`, formData),
+        apiClient.put('/profile/avatar', formData),
 
     getAuthPermissions: () =>
-        apiClient.get<ApiResponse<{ user: unknown; permissions: unknown[] }>>(`${BASE_API_URL}/get-auth-permissions`),
+        apiClient.get<ApiResponse<{ user: unknown; permissions: unknown[] }>>('/get-auth-permissions'),
 
     googleAuthUrl: (origin: string) =>
-        `${BASE_API_URL}/auth/google?origin=${encodeURIComponent(origin)}`,
+        `/api/auth/google?origin=${encodeURIComponent(origin)}`,
 };
 
 export default authApi;

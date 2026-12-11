@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>IARTY logo</title>
+  <desc>IARTY logo - clean vector</desc>
+  <style>
+    .logo-mark { fill: #ffffff; }
+    @media (prefers-color-scheme: light) { .logo-mark { fill: #111111; } }
+  </style>
+  <path class="logo-mark" d="M 523.13 -0.56 L 635.4 111.72 L 228.69 518.43 L 616.78 906.53 L 499.81 1023.5 L -0.56 523.13 Z M 717.03 193.34 L 1023.51 499.82 L 703.11 820.21 L 590.74 707.84 L 794.16 504.41 L 600.06 310.31 Z M 428.66 432 L 594.11 432 L 594.11 590.73 L 428.66 590.73 Z"/>
+</svg>

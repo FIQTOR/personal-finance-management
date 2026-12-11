@@ -12,7 +12,7 @@ import (
 func (h *Handler) ListPermissions(c *gin.Context) {
 	var perms []models.Permission
 	h.DB.Find(&perms)
-	c.JSON(http.StatusOK, utils.Ok(perms, "Permissions retrieved"))
+	c.JSON(http.StatusOK, utils.Ok(map[string]interface{}{"permissions": perms, "total": len(perms)}, "Permissions retrieved"))
 }
 
 func (h *Handler) CreatePermission(c *gin.Context) {

@@ -30,11 +30,11 @@ const STATUS_STYLES: Record<Activity['status'], string> = {
     danger: 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400',
 }
 
-const humanizeType = (type: string): string =>
-    type.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+const humanizeType = (type: string | null | undefined): string =>
+    !type ? '-' : type.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
 
-const truncate = (value: string, max = 48): string =>
-    value.length > max ? `${value.substring(0, max)}…` : value
+const truncate = (value: string | null | undefined, max = 48): string =>
+    !value ? '' : (value.length > max ? `${value.substring(0, max)}…` : value)
 
 const AuditLogMenu = () => {
     const { user } = useAppSelector(selectAuth)
@@ -75,11 +75,11 @@ const AuditLogMenu = () => {
                 ...(debouncedSearch && { search: debouncedSearch }),
             })
             const response = await apiClient.get(`/activities?${params}`)
-            setActivities(response.data.data.activities)
+            setActivities(response?.data?.data?.activities || []);
             setPagination({
-                total: response.data.data.pagination.total,
-                page: response.data.data.pagination.page,
-                pages: response.data.data.pagination.pages,
+                total: response?.data?.data?.pagination?.total ?? 0,
+                page: response?.data?.data?.pagination?.page ?? 1,
+                pages: response?.data?.data?.pagination?.pages ?? 1,
             })
         } catch {
             setActivities([])
@@ -123,14 +123,14 @@ const AuditLogMenu = () => {
             key: 'ip_address',
             label: 'IP Address',
             hideOnMobile: true,
-            render: (_value, item) => <span className="font-mono text-gray-600 dark:text-neutral-400">{item.ip_address}</span>,
+            render: (_value, item) => <span className="font-mono text-gray-600 dark:text-neutral-400">{item.ip_address || '-'}</span>,
         },
         {
             key: 'user_agent',
             label: 'User Agent',
             hideOnTablet: true,
             render: (_value, item) => (
-                <span className="text-gray-500 dark:text-neutral-500" title={item.user_agent}>{truncate(item.user_agent)}</span>
+                <span className="text-gray-500 dark:text-neutral-500" title={item.user_agent || ''}>{truncate(item.user_agent)}</span>
             ),
         },
         {

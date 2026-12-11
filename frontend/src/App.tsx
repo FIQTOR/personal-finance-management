@@ -31,7 +31,8 @@ function AppRoutes() {
 
 const LayoutWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
-  const isPanel = location.pathname.startsWith('/panel');
+  const authFlow = ['/', '/signin', '/signup', '/setup', '/forgot-password', '/reset-password', '/verify-email', '/email-verification'];
+  const isPanel = !authFlow.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`));
   const Layout = isPanel ? PanelLayout : MainLayout;
   return (
     <Layout>

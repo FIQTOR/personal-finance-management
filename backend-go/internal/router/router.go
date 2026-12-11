@@ -17,11 +17,15 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		gin.SetMode(gin.DebugMode)
 	}
 	r := gin.New()
+	r.RedirectTrailingSlash = false
 	r.Use(gin.Recovery())
 	r.Use(middleware.SetDB(db))
 	r.Use(middleware.SetCfg(cfg))
 
 	h := handlers.New(db, cfg)
+
+	// serve uploaded avatars
+	r.Static("/uploads", "./uploads")
 
 	// CORS simple
 	r.Use(func(c *gin.Context) {
@@ -74,8 +78,8 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		ug := api.Group("/users")
 		ug.Use(middleware.AuthRequired(cfg), middleware.RequirePermission(cfg, "manage_users"))
 		{
-			ug.POST("/", h.CreateUser)
-			ug.GET("/", h.ListUsers)
+			ug.POST("", h.CreateUser)
+			ug.GET("", h.ListUsers)
 			ug.POST("/bulk", h.BulkCreateUsers)
 			ug.DELETE("/bulk-delete", h.BulkDeleteUsers)
 			ug.GET("/:id", h.GetUser)
@@ -92,7 +96,7 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 			rg.POST("/bulk", h.BulkCreateRoles)
 			rg.DELETE("/bulk-delete", h.BulkDeleteRoles)
 			rg.GET("/:id", h.GetRole)
-			rg.POST("/", h.CreateRole)
+			rg.POST("", h.CreateRole)
 			rg.PUT("/:id", h.UpdateRole)
 			rg.DELETE("/:id", h.DeleteRole)
 			rg.GET("/:id/permissions", h.GetRolePermissions)
@@ -104,11 +108,11 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		pg := api.Group("/permissions")
 		pg.Use(middleware.AuthRequired(cfg), middleware.RequirePermission(cfg, "manage_roles"))
 		{
-			pg.GET("/", h.ListPermissions)
+			pg.GET("", h.ListPermissions)
 			pg.POST("/bulk", h.BulkCreatePermissions)
 			pg.DELETE("/bulk-delete", h.BulkDeletePermissions)
 			pg.GET("/:id", h.GetPermission)
-			pg.POST("/", h.CreatePermission)
+			pg.POST("", h.CreatePermission)
 			pg.PUT("/:id", h.UpdatePermission)
 			pg.DELETE("/:id", h.DeletePermission)
 		}

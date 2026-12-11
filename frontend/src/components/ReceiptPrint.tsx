@@ -51,7 +51,7 @@ export const ReceiptPrint = React.forwardRef<HTMLDivElement, ReceiptProps>(({ tr
             <div className="flex justify-between items-start mb-12">
                 <div>
                     <div className='flex items-center mb-4 gap-2'>
-                        <img src="/img/icon.webp" alt="Logo" className="w-8 h-8 object-contain" />
+                        <img src="/logo.svg" alt="Logo" className="w-8 h-8 object-contain brightness-0" />
                         <span className='text-black font-black text-xl tracking-tighter'>{appName}</span>
                     </div>
                     <h1 className="text-2xl font-black uppercase tracking-tighter text-slate-950">
@@ -163,7 +163,7 @@ export const ReceiptPrint = React.forwardRef<HTMLDivElement, ReceiptProps>(({ tr
                 </div>
                 <div className="text-right">
                     <div className="mb-2">
-                        <img src="/img/icon.webp" alt="Logo" className="w-6 h-6 object-contain ml-auto opacity-20 grayscale" />
+                        <img src="/logo.svg" alt="Logo" className="w-6 h-6 object-contain ml-auto opacity-20 grayscale brightness-0" />
                     </div>
                     <p className="text-[9px] font-black text-slate-300 uppercase italic">Digital Signature Verified</p>
                 </div>

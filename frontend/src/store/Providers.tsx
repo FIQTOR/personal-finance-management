@@ -1,3 +1,4 @@
+import "@/styles/datara.css";
 import { Provider } from "react-redux";
 import { store } from "@/store/store";
 import { useEffect } from "react";

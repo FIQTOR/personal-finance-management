@@ -1,7 +1,10 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -400,7 +403,26 @@ func (h *Handler) UpdateProfile(c *gin.Context) {
 }
 
 func (h *Handler) UpdateAvatar(c *gin.Context) {
-	c.JSON(http.StatusOK, utils.Ok(nil, "Avatar update not implemented"))
+	au := middleware.GetAuthUser(c)
+	file, err := c.FormFile("avatar")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, utils.ErrResp("No file uploaded"))
+		return
+	}
+	if err := os.MkdirAll("uploads/avatars", 0755); err != nil {
+		c.JSON(http.StatusInternalServerError, utils.ErrResp("Cannot create upload dir"))
+		return
+	}
+	ext := filepath.Ext(file.Filename)
+	filename := fmt.Sprintf("%d%s", au.ID, ext)
+	dst := filepath.Join("uploads/avatars", filename)
+	if err := c.SaveUploadedFile(file, dst); err != nil {
+		c.JSON(http.StatusInternalServerError, utils.ErrResp("Failed to save file"))
+		return
+	}
+	url := "/uploads/avatars/" + filename
+	h.DB.Model(&models.User{}).Where("id = ?", au.ID).Update("avatar_url", url)
+	c.JSON(http.StatusOK, utils.Ok(map[string]interface{}{"avatar_url": url}, "Avatar updated"))
 }
 
 func (h *Handler) GoogleLogin(c *gin.Context) {

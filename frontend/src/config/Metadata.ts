@@ -76,9 +76,10 @@ const MetadataConfig = {
     // Favicon and icon configurations
     icons: {
         icon: [
-            { url: "/favicon.ico" },
+            { url: "/logo.svg", type: "image/svg+xml" },
+            { url: "/favicon.png", sizes: "32x32", type: "image/png" },
         ],
-        shortcut: "/favicon.ico",
+        shortcut: "/logo.svg",
         apple: [
             { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
         ],

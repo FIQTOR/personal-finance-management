@@ -1,5 +1,5 @@
 // store/authSlice.ts
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, createSelector } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import { jwtDecode } from "jwt-decode";
 import type { RootState } from "./store";
@@ -130,10 +130,12 @@ const authSlice = createSlice({
 export const { setUser, loginSuccess } = authSlice.actions;
 export const selectAuth = (state: RootState) => state.auth;
 export const selectUserPreferences = (state: RootState) => state.auth.user?.preferences;
-export const selectUserPermissions = (state: RootState) => {
-    const permissions = state.auth.user?.role?.permissions;
-    if (!Array.isArray(permissions)) return new Set<string>();
-    return new Set<string>(permissions.map((p) => p.name));
-};
+export const selectUserPermissions = createSelector(
+    [(state: RootState) => state.auth.user?.role?.permissions],
+    (permissions) => {
+        if (!Array.isArray(permissions)) return new Set<string>();
+        return new Set<string>(permissions.map((p) => p.name));
+    }
+);
 export const selectUserRole = (state: RootState) => state.auth.user?.role?.name;
 export default authSlice.reducer;

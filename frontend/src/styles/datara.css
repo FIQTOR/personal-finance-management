@@ -1,0 +1,105 @@
+/* Datara design system — mirrors pages/panel/dashboard.tsx.
+   Tailwind v4 reads colors from --color-* variables, so re-pointing the palette
+   restyles every existing utility (bg-neutral-900, text-blue-600, ...) at once. */
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap');
+
+:root:root {
+  --font-sans: 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius-lg: .875rem; --radius-xl: 1.125rem; --radius-2xl: 1.5rem; --radius-3xl: 1.75rem;
+
+  /* neutrals (gray / slate / zinc / neutral share one ramp) */
+  --n-50:#f6f6f8; --n-100:#f1f1f4; --n-200:#e2e2e8; --n-300:#cfcfd6; --n-400:#a1a1aa;
+  --n-500:#8b8b93; --n-600:#5f5f69; --n-700:#232327; --n-800:#17171a; --n-900:#101012; --n-950:#0b0b0c;
+  /* accent: Datara orange */
+  --a-50:#fff1ec; --a-100:#ffe0d6; --a-200:#ffc2ae; --a-300:#ff9c80; --a-400:#ff7449;
+  --a-500:#ff4a1c; --a-600:#e63c10; --a-700:#bf300c; --a-800:#992a10; --a-900:#7a2610; --a-950:#431206;
+  /* positive green */
+  --g-50:#e8fcf2; --g-100:#c9f8e0; --g-200:#9af0c7; --g-300:#5fe6a8; --g-400:#34dc8d;
+  --g-500:#1fd37a; --g-600:#14b565; --g-700:#108f51; --g-800:#0f7142; --g-900:#0e5c38; --g-950:#05341f;
+  /* negative red */
+  --r-50:#fff0ee; --r-100:#ffdcd8; --r-200:#ffb9b1; --r-300:#ff9288; --r-400:#ff6e60;
+  --r-500:#ff4a3a; --r-600:#e53527; --r-700:#bd2a1f; --r-800:#99261d; --r-900:#7f2620; --r-950:#450f0b;
+  /* warm yellow */
+  --y-300:#ffdb66; --y-400:#ffc928; --y-500:#f2b300; --y-600:#cc9500;
+
+  --color-neutral-50:var(--n-50);--color-neutral-100:var(--n-100);--color-neutral-200:var(--n-200);--color-neutral-300:var(--n-300);--color-neutral-400:var(--n-400);--color-neutral-500:var(--n-500);--color-neutral-600:var(--n-600);--color-neutral-700:var(--n-700);--color-neutral-800:var(--n-800);--color-neutral-900:var(--n-900);--color-neutral-950:var(--n-950);
+  --color-gray-50:var(--n-50);--color-gray-100:var(--n-100);--color-gray-200:var(--n-200);--color-gray-300:var(--n-300);--color-gray-400:var(--n-400);--color-gray-500:var(--n-500);--color-gray-600:var(--n-600);--color-gray-700:var(--n-700);--color-gray-800:var(--n-800);--color-gray-900:var(--n-900);--color-gray-950:var(--n-950);
+  --color-slate-50:var(--n-50);--color-slate-100:var(--n-100);--color-slate-200:var(--n-200);--color-slate-300:var(--n-300);--color-slate-400:var(--n-400);--color-slate-500:var(--n-500);--color-slate-600:var(--n-600);--color-slate-700:var(--n-700);--color-slate-800:var(--n-800);--color-slate-900:var(--n-900);--color-slate-950:var(--n-950);
+  --color-zinc-50:var(--n-50);--color-zinc-100:var(--n-100);--color-zinc-200:var(--n-200);--color-zinc-300:var(--n-300);--color-zinc-400:var(--n-400);--color-zinc-500:var(--n-500);--color-zinc-600:var(--n-600);--color-zinc-700:var(--n-700);--color-zinc-800:var(--n-800);--color-zinc-900:var(--n-900);--color-zinc-950:var(--n-950);
+
+  --color-blue-50:var(--a-50);--color-blue-100:var(--a-100);--color-blue-200:var(--a-200);--color-blue-300:var(--a-300);--color-blue-400:var(--a-400);--color-blue-500:var(--a-500);--color-blue-600:var(--a-600);--color-blue-700:var(--a-700);--color-blue-800:var(--a-800);--color-blue-900:var(--a-900);--color-blue-950:var(--a-950);
+  --color-orange-500:var(--a-500);--color-orange-600:var(--a-600);
+  --color-teal-50:var(--a-50);--color-teal-100:var(--a-100);--color-teal-200:var(--a-200);--color-teal-300:var(--a-300);--color-teal-400:var(--a-400);--color-teal-500:var(--a-500);--color-teal-600:var(--a-600);--color-teal-700:var(--a-700);--color-teal-800:var(--a-800);--color-teal-900:var(--a-900);--color-teal-950:var(--a-950);
+  --color-emerald-50:var(--a-50);--color-emerald-100:var(--a-100);--color-emerald-200:var(--a-200);--color-emerald-300:var(--a-300);--color-emerald-400:var(--a-400);--color-emerald-500:var(--a-500);--color-emerald-600:var(--a-600);--color-emerald-700:var(--a-700);--color-emerald-800:var(--a-800);--color-emerald-900:var(--a-900);--color-emerald-950:var(--a-950);
+  --color-green-400:var(--g-400);--color-green-500:var(--g-500);--color-green-600:var(--g-600);
+  --color-red-50:var(--r-50);--color-red-100:var(--r-100);--color-red-200:var(--r-200);--color-red-300:var(--r-300);--color-red-400:var(--r-400);--color-red-500:var(--r-500);--color-red-600:var(--r-600);--color-red-700:var(--r-700);--color-red-800:var(--r-800);--color-red-900:var(--r-900);--color-red-950:var(--r-950);
+  --color-amber-300:var(--y-300);--color-amber-400:var(--y-400);--color-amber-500:var(--y-500);--color-amber-600:var(--y-600);
+  --color-yellow-400:var(--y-400);--color-yellow-500:var(--y-500);
+  --color-indigo-500:#8b5cf6;--color-indigo-600:#7c4bff;--color-purple-500:#8b5cf6;--color-purple-600:#7c4bff;
+
+  /* semantic tokens used by the shell */
+  --ds-shell:#0b0b0c; --ds-card:#101012; --ds-inner:#17171a; --ds-line:#232327;
+  --ds-tx:#f4f4f5; --ds-mu:#8b8b93; --ds-ac:#ff4a1c; --ds-chip:#fff; --ds-chipt:#111;
+}
+html.light:root { --ds-shell:#f6f6f8; --ds-card:#fff; --ds-inner:#f1f1f4; --ds-line:#e2e2e8; --ds-tx:#16161a; --ds-mu:#6c6c76; --ds-chip:#16161a; --ds-chipt:#fff; }
+
+html, body { font-family: var(--font-sans); background: var(--ds-shell); color: var(--ds-tx); }
+button, input, select, textarea { font-family: inherit; }
+button { transition: transform .15s, background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+button:active:not(:disabled) { transform: scale(.96); }
+:focus-visible { outline: 2px solid var(--ds-ac); outline-offset: 2px; }
+::selection { background: var(--ds-ac); color: #fff; }
+
+/* ---------- panel shell ---------- */
+.ds { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; background: var(--ds-shell); color: var(--ds-tx); }
+.ds-side { position: sticky; top: 0; height: 100vh; padding: 32px 18px; border-right: 1px solid var(--ds-line); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; background: var(--ds-shell); z-index: 50; }
+.ds-logo { font-weight: 700; font-size: 28px; letter-spacing: .5px; padding: 0 12px 20px; color: var(--ds-tx); text-decoration: none; display: block; }
+.ds-logo b { color: var(--ds-ac); }
+.ds-link { display: flex; align-items: center; gap: 14px; padding: 13px 14px; border-radius: 16px; color: var(--ds-mu); font-size: 15px; font-weight: 500; text-decoration: none; width: 100%; border: 0; background: none; cursor: pointer; text-align: left; transition: background .2s, color .2s; }
+.ds-link:hover { background: var(--ds-inner); color: var(--ds-tx); }
+.ds-link.on { background: var(--ds-ac); color: #fff; }
+.ds-link svg { flex: none; transition: transform .25s; }
+.ds-link:hover svg { transform: translateX(3px) scale(1.1); }
+.ds-chev { margin-left: auto; transition: transform .3s; }
+.ds-chev.open { transform: rotate(180deg); }
+.ds-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.ds-sub.open { grid-template-rows: 1fr; }
+.ds-sub > div { overflow: hidden; margin-left: 22px; padding-left: 8px; border-left: 1px solid var(--ds-line); display: flex; flex-direction: column; gap: 4px; }
+.ds-sub .ds-link { padding: 10px 12px; font-size: 14px; }
+.ds-search { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; margin-bottom: 8px; border-radius: 16px; border: 1px solid var(--ds-line); background: var(--ds-card); color: var(--ds-mu); font-size: 14px; cursor: pointer; }
+.ds-search:hover { color: var(--ds-tx); border-color: var(--ds-mu); }
+.ds-search kbd { margin-left: auto; font-size: 10px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--ds-line); background: var(--ds-inner); }
+.ds-foot { margin-top: auto; padding: 14px 12px 0; font-size: 12px; color: var(--ds-mu); display: flex; justify-content: space-between; align-items: center; }
+.ds-foot span:last-child { padding: 2px 8px; border-radius: 99px; background: rgba(31,211,122,.12); color: var(--g-500); font-weight: 700; }
+
+.ds-main { padding: 28px 28px 40px; min-width: 0; }
+.ds-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.ds-nav { position: relative; display: flex; gap: 4px; background: var(--ds-card); border: 1px solid var(--ds-line); padding: 6px; border-radius: 99px; overflow-x: auto; max-width: 100%; }
+.ds-nav a { position: relative; z-index: 1; padding: 10px 20px; border-radius: 99px; font-size: 15px; color: var(--ds-tx); text-decoration: none; white-space: nowrap; transition: color .25s; }
+.ds-nav a.on { color: #fff; }
+.ds-pill { position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 99px; background: var(--ds-ac); transition: transform .5s cubic-bezier(.3,1.3,.5,1), width .5s cubic-bezier(.3,1.3,.5,1), opacity .2s; }
+.ds-tools { display: flex; gap: 12px; align-items: center; }
+.ds-tb { width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ds-chip); color: var(--ds-chipt); cursor: pointer; }
+.ds-spin { display: block; animation: ds-spin .6s cubic-bezier(.3,1.3,.5,1); }
+.ds-av { width: 46px; height: 46px; border-radius: 50%; background: var(--ds-inner); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ds-mu); text-decoration: none; transition: background .2s, color .2s; }
+.ds-av:hover { background: var(--ds-ac); color: #fff; }
+.ds-burger { display: none; }
+
+/* content entrance: every direct child of the page rises in, staggered */
+.ds-stage > * { animation: ds-rise .7s cubic-bezier(.2,.8,.2,1) both; }
+.ds-stage > *:nth-child(2) { animation-delay: .08s; } .ds-stage > *:nth-child(3) { animation-delay: .16s; }
+.ds-stage > *:nth-child(4) { animation-delay: .24s; } .ds-stage > *:nth-child(n+5) { animation-delay: .32s; }
+
+@keyframes ds-rise { from { opacity: 0; transform: translateY(26px) scale(.98); } }
+@keyframes ds-spin { from { transform: rotate(-180deg); } }
+@media (prefers-reduced-motion: reduce) { .ds *, .ds *::before, .ds *::after { animation: none !important; transition: none !important; } }
+
+@media (max-width: 1024px) {
+  .ds { grid-template-columns: 1fr; }
+  .ds-side { position: fixed; left: 0; top: 0; width: 260px; transform: translateX(-100%); transition: transform .45s cubic-bezier(.3,1,.4,1); }
+  .ds-side.open { transform: none; box-shadow: 0 0 80px rgba(0,0,0,.5); }
+  .ds-burger { display: grid; }
+  .ds-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); z-index: 40; animation: ds-fade .3s both; }
+}
+@keyframes ds-fade { from { opacity: 0; } }
+@media (max-width: 560px) { .ds-main { padding: 18px 14px 32px; } .ds-nav a { padding: 9px 14px; font-size: 14px; } }
