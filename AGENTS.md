@@ -145,6 +145,7 @@ Run the following commands inside the `frontend/` directory:
   npm test             # vitest run
   npm run test:watch   # vitest (watch)
   ```
+* **Dev Proxy:** Vite dev server proxies `/api` to `http://localhost:4000` (see `vite.config.ts`); `BASE_API_URL` is `/api` in development.
 
 ---
 
