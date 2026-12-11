@@ -7,7 +7,7 @@ A production-ready, full-stack Personal Finance Management module built with **G
 ## 📸 Preview
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="420" />
+  <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="100%" />
 </p>
 
 ---
