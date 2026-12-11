@@ -564,7 +564,7 @@ export default function Dashboard() {
                                                     const on = following.includes(String(a.id));
                                                     return (
                                                         <div className="fl" key={a.id}>
-                                                            <div className="pic" style={{ background: '#8b5cf6' }}>{(a.user?.name || a.activity_type || 'A').charAt(0).toUpperCase()}</div>
+                                                            <div className="pic" style={{ background: 'var(--color-indigo-500)' }}>{(a.user?.name || a.activity_type || 'A').charAt(0).toUpperCase()}</div>
                                                             <div>
                                                                 <b>{a.user?.name || 'System'}<Verified /></b>
                                                                 <small>{a.activity_type}</small>
@@ -583,7 +583,7 @@ export default function Dashboard() {
                                                     const l = liked.includes(String(a.id));
                                                     return (
                                                         <div className="box post" key={a.id}>
-                                                            <div className="pic" style={{ background: '#ff4a1c' }}>{(a.user?.name || 'S').charAt(0).toUpperCase()}</div>
+                                                            <div className="pic" style={{ background: 'var(--ds-ac)' }}>{(a.user?.name || 'S').charAt(0).toUpperCase()}</div>
                                                             <div>
                                                                 <b>{a.user?.name || 'System'}<Verified /><small>{a.created_at ? new Date(a.created_at).toLocaleDateString() : ''}</small></b>
                                                                 <p>{a.description || a.activity_type}</p>
@@ -618,7 +618,7 @@ export default function Dashboard() {
                                                         <div className={`row${selTx === rowKey ? ' sel' : ''}`} key={r.id} role="button" tabIndex={0} style={{ '--r': ri } as React.CSSProperties}
                                                             onClick={() => { setSelTx(selTx === rowKey ? null : rowKey); say(`${r.category?.name || r.notes || 'Transaction'} · ${isIncome ? '+' : '-'}${Number(r.amount).toFixed(2)} ${r.currency || ''}`); }}
                                                             onKeyDown={(e) => { if (e.key === 'Enter') setSelTx(rowKey); }}>
-                                                            <div className="pic" style={{ background: isIncome ? '#13d88f' : '#ff4a1c' }}>
+                                                            <div className="pic" style={{ background: isIncome ? 'var(--g-500)' : 'var(--ds-ac)' }}>
                                                                 {(r.category?.name || 'T').charAt(0).toUpperCase()}
                                                             </div>
                                                             <div>
