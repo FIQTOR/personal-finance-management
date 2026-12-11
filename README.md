@@ -4,27 +4,11 @@ A production-ready, full-stack Personal Finance Management module built with **G
 
 ---
 
-## 📸 Screenshots
+## 📸 Preview
 
-| Public Landing | Transactions |
-| :---: | :---: |
-| ![Landing](docs/screenshots/landing.png) | ![Transactions](docs/screenshots/transactions.png) |
-
-| Budgets | Goals |
-| :---: | :---: |
-| ![Budgets](docs/screenshots/budgets.png) | ![Goals](docs/screenshots/goals.png) |
-
-| Recurring | Finance Dashboard |
-| :---: | :---: |
-| ![Recurring](docs/screenshots/recurring.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-
-| Sign In |
-| :---: |
-| ![Sign In](docs/screenshots/signin.png) |
-
-| Overview | Transactions |
-| :---: | :---: |
-| ![Overview](docs/screenshots/overview.png) | ![Transactions](docs/screenshots/transactions.png) |
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="420" />
+</p>
 
 ---
 
