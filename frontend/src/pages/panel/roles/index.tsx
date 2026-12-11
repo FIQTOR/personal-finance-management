@@ -246,7 +246,7 @@ export default function RoleManagement() {
                     </div>
                     <div className="flex flex-wrap gap-2 sm:gap-4">
                         <button type="button" onClick={() => setShowImport(true)}
-                            className="flex items-center gap-2 bg-indigo-600/90 backdrop-blur-md border border-indigo-400/40 text-white px-3 py-2 rounded-xl hover:bg-indigo-500 transition-all duration-300 shadow-lg text-sm">
+                            className="flex items-center gap-2 bg-blue-600/90 backdrop-blur-md border border-blue-400/40 text-white px-3 py-2 rounded-xl hover:bg-blue-500 transition-all duration-300 shadow-lg text-sm">
                             <TbFileUpload /><span className="hidden sm:inline">Import</span>
                         </button>
                         <button type="button" onClick={() => setShowBulk(true)}

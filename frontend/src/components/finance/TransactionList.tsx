@@ -153,7 +153,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({ onAddClick, on
           <button
             type="button"
             onClick={() => setShowImport(true)}
-            className="flex items-center gap-2 bg-indigo-600/90 backdrop-blur-md border border-indigo-400/40 text-white px-3 py-2 rounded-xl hover:bg-indigo-500 transition-all duration-300 shadow-lg text-sm"
+            className="flex items-center gap-2 bg-blue-600/90 backdrop-blur-md border border-blue-400/40 text-white px-3 py-2 rounded-xl hover:bg-blue-500 transition-all duration-300 shadow-lg text-sm"
           >
             <FileUp className="w-4 h-4" />
             <span className="hidden sm:inline">Import</span>
@@ -310,7 +310,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({ onAddClick, on
                     <td className="px-6 py-4">
                       {t.category ? (
                         <span className="px-3 py-1 rounded-full text-xs font-medium"
-                          style={{ backgroundColor: `${t.category.color || '#3B82F6'}20`, color: t.category.color || '#3B82F6' }}>
+                          style={{ backgroundColor: `${t.category.color || '#ff4a1c'}20`, color: t.category.color || '#ff4a1c' }}>
                           {t.category.name}
                         </span>
                       ) : (

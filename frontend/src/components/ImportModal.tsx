@@ -93,13 +93,13 @@ const ImportModal = ({ isOpen, onClose, resource, title, onSuccess }: ImportModa
                             return (
                                 <li key={s} className="flex items-center gap-1.5 flex-1">
                                     <span className={`flex items-center gap-1.5 px-2 py-1 rounded-full transition-colors ${
-                                        isActive ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                                        isActive ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
                                             : isDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                                                 : 'bg-gray-100 dark:bg-neutral-800 text-gray-400 dark:text-neutral-500'
                                     }`}>
                                         <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] ${
                                             isDone ? 'bg-emerald-500 text-white'
-                                                : isActive ? 'bg-indigo-500 text-white' : 'bg-gray-300 dark:bg-neutral-700'
+                                                : isActive ? 'bg-blue-500 text-white' : 'bg-gray-300 dark:bg-neutral-700'
                                         }`}>{isDone ? '✓' : i + 1}</span>
                                         <span className="hidden sm:inline">{stepLabels[s]}</span>
                                     </span>
@@ -199,7 +199,7 @@ const ImportModal = ({ isOpen, onClose, resource, title, onSuccess }: ImportModa
                         Close
                     </button>
                     <button onClick={handleSubmit} disabled={isLoading || rows.length === 0} aria-busy={isLoading}
-                        className="flex-1 py-2.5 rounded-xl bg-indigo-600/90 backdrop-blur-md border border-indigo-400/40 text-white text-sm font-bold hover:bg-indigo-500 shadow-lg shadow-indigo-500/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        className="flex-1 py-2.5 rounded-xl bg-blue-600/90 backdrop-blur-md border border-blue-400/40 text-white text-sm font-bold hover:bg-blue-500 shadow-lg shadow-blue-500/30 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                         {isLoading ? <span className="loader" style={{ width: 18, height: 18 }}></span> : <TbCheck />}
                         Import
                     </button>

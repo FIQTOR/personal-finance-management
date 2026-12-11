@@ -133,14 +133,14 @@ const ResetPassword = () => {
                     <motion.div variants={itemVariants} className="w-full">
                         <button
                             onClick={() => navigate('/forgot-password')}
-                            className='w-full px-6 py-4 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-xl shadow-blue-500/20 active:scale-[0.98]'
+                            className='w-full px-6 py-4 bg-linear-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-xl shadow-blue-500/20 active:scale-[0.98]'
                         >
                             Request a New Link
                         </button>
                     </motion.div>
 
                     <motion.div variants={itemVariants}>
-                        <Link to="/signin" className="text-neutral-400 hover:text-indigo-500 font-bold text-[10px] uppercase tracking-widest transition-colors flex items-center gap-2">
+                        <Link to="/signin" className="text-neutral-400 hover:text-blue-500 font-bold text-[10px] uppercase tracking-widest transition-colors flex items-center gap-2">
                             <TbArrowLeft size={16} /> Back to Sign In
                         </Link>
                     </motion.div>
@@ -169,7 +169,7 @@ const ResetPassword = () => {
                 <div className="pt-6 space-y-2 text-center">
                     <motion.h1
                         variants={itemVariants}
-                        className='text-3xl font-black bg-linear-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent tracking-tight'
+                        className='text-3xl font-black bg-linear-to-br from-blue-600 via-blue-600 to-purple-600 dark:from-blue-400 dark:via-blue-400 dark:to-purple-400 bg-clip-text text-transparent tracking-tight'
                     >
                         Reset Password
                     </motion.h1>
@@ -242,14 +242,14 @@ const ResetPassword = () => {
                     </motion.div>
 
                     <motion.div variants={itemVariants}>
-                        <button className='w-full py-4 px-6 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 active:scale-[0.98] transition-all cursor-pointer'>
+                        <button className='w-full py-4 px-6 rounded-2xl bg-linear-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 text-white font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 active:scale-[0.98] transition-all cursor-pointer'>
                             Reset Password
                         </button>
                     </motion.div>
                 </form>
 
                 <motion.div variants={itemVariants} className="mt-2 pt-6 border-t border-neutral-200/50 dark:border-neutral-700/50 text-center">
-                    <Link to="/signin" className="text-neutral-400 hover:text-indigo-500 font-bold text-[10px] uppercase tracking-widest transition-colors flex items-center justify-center gap-2">
+                    <Link to="/signin" className="text-neutral-400 hover:text-blue-500 font-bold text-[10px] uppercase tracking-widest transition-colors flex items-center justify-center gap-2">
                         <TbArrowLeft size={16} /> Back to Sign In
                     </Link>
                 </motion.div>

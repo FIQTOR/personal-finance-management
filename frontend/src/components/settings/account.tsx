@@ -90,7 +90,7 @@ const AccountMenu = () => {
         if (file) {
             // Validate file type
             if (!file.type.startsWith('image/')) {
-                alert('Please select an image file');
+                setResponse({ status: 'error', message: 'Please select an image file' });
                 // Reset the file input
                 event.target.value = '';
                 return;

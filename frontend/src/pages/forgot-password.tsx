@@ -94,7 +94,7 @@ const ForgotPassword = () => {
                 <div className="pt-6 space-y-2 text-center">
                     <motion.h1
                         variants={itemVariants}
-                        className='text-3xl font-black bg-linear-to-br from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400 bg-clip-text text-transparent tracking-tight'
+                        className='text-3xl font-black bg-linear-to-br from-blue-600 via-blue-600 to-purple-600 dark:from-blue-400 dark:via-blue-400 dark:to-purple-400 bg-clip-text text-transparent tracking-tight'
                     >
                         Forgot Password
                     </motion.h1>
@@ -149,7 +149,7 @@ const ForgotPassword = () => {
                                 You can retry in {countdown}s
                             </div>
                         ) : (
-                            <button className='w-full py-4 px-6 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 active:scale-[0.98] transition-all cursor-pointer'>
+                            <button className='w-full py-4 px-6 rounded-2xl bg-linear-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 text-white font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 active:scale-[0.98] transition-all cursor-pointer'>
                                 Send Reset Link
                             </button>
                         )}
@@ -161,7 +161,7 @@ const ForgotPassword = () => {
                     className='mt-2 pt-6 border-t border-neutral-200/50 dark:border-neutral-700/50 flex flex-col items-center gap-4'
                 >
                     {!user && (
-                        <Link to="/signin" className='group flex items-center gap-2 text-neutral-400 hover:text-indigo-500 text-[10px] font-black uppercase tracking-[0.2em] transition-colors'>
+                        <Link to="/signin" className='group flex items-center gap-2 text-neutral-400 hover:text-blue-500 text-[10px] font-black uppercase tracking-[0.2em] transition-colors'>
                             <TbArrowLeft className='group-hover:-translate-x-1 transition-transform' />
                             Back to Sign In
                         </Link>

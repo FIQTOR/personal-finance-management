@@ -71,7 +71,7 @@ const VerifyEmail = () => {
             >
                 <motion.div variants={itemVariants} className="space-y-4 mb-8">
                     <motion.h1
-                        className='text-3xl font-black bg-linear-to-br from-blue-600 via-indigo-600 to-blue-600 dark:from-blue-400 dark:via-indigo-400 dark:to-blue-400 bg-clip-text text-transparent tracking-tight'
+                        className='text-3xl font-black bg-linear-to-br from-blue-600 via-blue-600 to-blue-600 dark:from-blue-400 dark:via-blue-400 dark:to-blue-400 bg-clip-text text-transparent tracking-tight'
                     >
                         Email Verification
                     </motion.h1>
@@ -136,7 +136,7 @@ const VerifyEmail = () => {
                             </p>
                             <Link
                                 to='/email-verification'
-                                className='group w-full bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-4 px-8 rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 active:scale-[0.98]'
+                                className='group w-full bg-linear-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 text-white py-4 px-8 rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-blue-500/20 active:scale-[0.98]'
                             >
                                 <TbRefresh className="group-hover:rotate-180 transition-transform duration-500" />
                                 Resend Verification Email
@@ -146,7 +146,7 @@ const VerifyEmail = () => {
                 </motion.div>
 
                 <motion.div variants={itemVariants} className="mt-10 pt-6 border-t border-neutral-200/50 dark:border-neutral-700/50 w-full">
-                    <Link to="/signin" className="text-neutral-400 hover:text-indigo-500 font-bold text-[10px] uppercase tracking-widest transition-colors">
+                    <Link to="/signin" className="text-neutral-400 hover:text-blue-500 font-bold text-[10px] uppercase tracking-widest transition-colors">
                         Back to Sign In
                     </Link>
                 </motion.div>

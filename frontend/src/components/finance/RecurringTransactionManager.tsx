@@ -210,7 +210,7 @@ export const RecurringTransactionManager: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button type="button" onClick={() => setShowImport(true)}
-            className="flex items-center gap-2 bg-indigo-600/90 backdrop-blur-md border border-indigo-400/40 text-white px-3 py-2 rounded-xl hover:bg-indigo-500 transition-all duration-300 shadow-lg text-sm">
+            className="flex items-center gap-2 bg-blue-600/90 backdrop-blur-md border border-blue-400/40 text-white px-3 py-2 rounded-xl hover:bg-blue-500 transition-all duration-300 shadow-lg text-sm">
             <FileUp className="w-4 h-4" /><span className="hidden sm:inline">Import</span>
           </button>
           <button type="button" onClick={() => setShowBulk(true)}
@@ -288,7 +288,7 @@ export const RecurringTransactionManager: React.FC = () => {
                       </button>
                     )}
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-sm"
-                      style={{ backgroundColor: r.category?.color || (isIncome ? '#10B981' : '#F43F5E') }}>
+                      style={{ backgroundColor: r.category?.color || (isIncome ? '#1fd37a' : '#ff4a3a') }}>
                       {r.category?.name.charAt(0) || (isIncome ? 'I' : 'E')}
                     </div>
                     <div>

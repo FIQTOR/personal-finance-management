@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { describe, it, expect, vi } from 'vitest';
 import ErrorBoundary from './ErrorBoundary';
 
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 function BrokenComponent(): never {
   throw new Error('Boom during render');
 }

@@ -178,7 +178,7 @@ const Navbar = () => {
                                 className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-neutral-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
                                 onClick={() => setShowProfileMenu(false)}
                             >
-                                <TbLayoutDashboard className="w-4 h-4 text-indigo-600" />
+                                <TbLayoutDashboard className="w-4 h-4 text-blue-600" />
                                 Admin Dashboard
                             </Link>
                         )}
