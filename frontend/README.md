@@ -4,7 +4,7 @@ A modern React 19 + TypeScript user interface (UI) for the authentication module
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 * **Core Framework:** React 19 + TypeScript (Vite Bundler)
 * **Routing:** React Router v7 (`react-router-dom`)
@@ -15,7 +15,7 @@ A modern React 19 + TypeScript user interface (UI) for the authentication module
 
 ---
 
-## 📁 Folder Structure
+## Folder Structure
 
 ```text
 frontend/src/
@@ -33,7 +33,7 @@ frontend/src/
 
 ---
 
-## ⚙️ Setup & Installation
+## Setup & Installation
 
 1. **Install Dependencies:**
    ```bash
@@ -48,7 +48,7 @@ frontend/src/
 
 ---
 
-## 🚀 Scripts & Commands
+## Scripts & Commands
 
 * **Start Dev Server (Vite):**
   ```bash
@@ -69,7 +69,7 @@ frontend/src/
 
 ---
 
-## 💻 Coding Standards
+## Coding Standards
 
 * **Strict TypeScript:** Avoid using `any`. All API DTOs and models must align strictly with types in `src/types/`.
 * **Modular Components:** Every UI component must be cleanly structured under `src/components/` without using ad-hoc inline styles.
